@@ -65,6 +65,10 @@ button{font:inherit;cursor:pointer}
 .go{align-self:center;min-height:56px;min-width:180px;border:0;border-radius:16px;background:var(--sun);color:#3a2a00;font-size:24px;font-weight:800;box-shadow:0 5px 0 #b38f10}
 .go:focus-visible{outline:4px solid var(--red);outline-offset:3px}
 .tricks{width:100%;background:#ffffff1f;border:3px solid #ffffff55;border-radius:18px;padding:12px 16px 14px}
+.players{display:grid;grid-template-columns:1fr 72px 72px;gap:8px;align-items:center;font-weight:800;font-size:19px;padding-bottom:12px;margin-bottom:10px;border-bottom:2px solid #ffffff33}
+.players button{min-height:48px;border-radius:14px;border:3px solid #ffffff88;background:#ffffff1f;color:#fff;font-size:20px;font-weight:800}
+.players button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#3a2a00}
+.players button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 .tricks label{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:19px}
 .tricks output{font-size:24px;color:var(--sun);font-variant-numeric:tabular-nums}
 .tricks small{display:block;font-size:14px;font-weight:500;opacity:.85;margin-top:2px}
@@ -89,6 +93,11 @@ button{font:inherit;cursor:pointer}
   </div>
   <button id="spin">SPIN</button>
   <div class="tricks">
+    <div class="players" role="group" aria-label="Players">
+      <span>Players</span>
+      <button type="button" data-p="1" aria-pressed="false">1</button>
+      <button type="button" data-p="2" aria-pressed="true">2+</button>
+    </div>
     <label for="trickPct">Trick calls <output id="trickOut">15%</output></label>
     <small>How often the Captain leaves off "Captain says"</small>
     <input type="range" id="trickPct" min="0" max="50" step="5" value="15">
@@ -96,49 +105,57 @@ button{font:inherit;cursor:pointer}
 </main>
 <script>
 {
+// d/h = what to do; g = a different version when 2+ kids are playing.
 const MOVES=[
- {s:"Dolphin",d:"Swim like a dolphin",h:"Legs together, wiggle your body like a wave"},
- {s:"Shark",d:"Shark attack!",h:"Hand on your head for a fin, circle the Captain"},
+ {s:"Dolphin",d:"Dolphin dives",h:"Jump up and dive back under, three times"},
+ {s:"Shark",d:"Shark!",h:"Hand on your head for a fin, swim a big circle",
+   g:{h:"One shark with a hand-fin on their head. Everyone else, swim away!"}},
  {s:"Crab",d:"Crab walk",h:"Walk sideways along the bottom"},
  {s:"Jellyfish",d:"Be a jellyfish",h:"Float floppy, then pulse your arms open and shut"},
  {s:"Turtle",d:"Sea turtle swim",h:"Slow, slow strokes with just your head poking up"},
  {s:"Octopus",d:"Octopus wiggle",h:"Wiggle arms and legs all at once"},
- {s:"Somersault",d:"Do a somersault",h:"Forward or backward, your choice"},
- {s:"Handstand",d:"Handstand!",h:"Hold it for 3 seconds"},
+ {s:"Somersault",d:"Do a somersault",h:"Tuck tight and roll forward"},
+ {s:"Handstand",d:"Handstand!",h:"Hold it for 3 seconds",
+   g:{h:"Everyone at once. Who can stay up the longest?"}},
  {s:"Starfish",d:"Starfish float",h:"On your back, arms and legs spread wide"},
  {s:"Pencil",d:"Pencil drop",h:"Arms straight up, sink to the bottom"},
- {s:"Tea party",d:"Underwater tea party",h:"Sit on the bottom and sip your pretend tea"},
+ {s:"Tea party",d:"Underwater tea party",h:"Sit on the bottom and sip your pretend tea",
+   g:{h:"Sit on the bottom together and pour each other pretend tea"}},
  {s:"Bubbles",d:"Blow 10 bubbles",h:"Count them out loud after"},
  {s:"Backwards",d:"Swim backwards",h:"All the way to the wall"},
  {s:"Statue",d:"Freeze like a statue",h:"No moving until the Captain says unfreeze"},
- {s:"Splash!",d:"Splash the Captain!",h:"Everybody, all at once"},
+ {s:"Splash!",d:"Biggest splash!",h:"Make the biggest splash you can",
+   g:{d:"Splash fight!",h:"Splash each other until the Captain yells stop"}},
  {s:"Mermaid",d:"Mermaid tail",h:"Legs together, swim using only your legs"},
- {s:"Song",d:"Sing underwater",h:"The Captain has to guess the song"},
+ {s:"Song",d:"Sing underwater",h:"Go under and sing your favorite song",
+   g:{h:"Take turns: one sings underwater, everyone else guesses the song"}},
  {s:"Frog",d:"Frog kicks",h:"Kick like a frog across the pool"},
  {s:"Seal",d:"Seal clap",h:"Pop up and clap like a seal three times"},
  {s:"Whale",d:"Whale spout",h:"Fill your mouth and spray it up like a whale"},
  {s:"Boat",d:"Motorboat",h:"Kick fast and make boat noises"},
  {s:"Spin",d:"Spin like a whirlpool",h:"Turn around 3 times in the water"},
- {s:"Wall race",d:"Race to the wall",h:"First one there picks the next move"},
+ {s:"Wall race",d:"Race to the wall",h:"The Captain counts out loud. Can you beat 10?",
+   g:{h:"First one there picks the next move"}},
  {s:"Cartwheel",d:"Underwater cartwheel",h:"Hands down, legs over, like on the grass"},
  {s:"Barrel roll",d:"Barrel roll",h:"Float on your tummy and roll all the way over"},
  {s:"Back flip",d:"Backward somersault",h:"Tuck tight and flip backwards"},
- {s:"Torpedo",d:"Torpedo glide",h:"Push off the wall, arms out front, glide as far as you can"},
- {s:"Touch down",d:"Touch the bottom",h:"Go down, touch the floor with both hands, pop back up"},
- {s:"Silly face",d:"Underwater silly face",h:"Go under and make your silliest face"}
+ {s:"Torpedo",d:"Torpedo glide",h:"Push off the wall, arms out front, glide as far as you can",
+   g:{h:"Push off the wall together. Who glides the farthest?"}},
+ {s:"Silly face",d:"Underwater silly face",h:"Go under and make your silliest face",
+   g:{h:"Go under together and make silly faces at each other"}}
 ];
 const TREASURE={s:"Treasure!",t:1};
 
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 // One fixed order on the drum, every move once plus Treasure.
-const ITEMS=shuffle([...MOVES,TREASURE]);
+const ITEMS=[...shuffle(MOVES),TREASURE]; // Treasure last: stripes alternate cleanly around the drum
 const L=ITEMS.length, LAPS=7, CENTER=2;
 const strip=document.getElementById('strip'),card=document.getElementById('card'),btn=document.getElementById('spin');
 const row=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--row'))||64;
 
 let html='';
-for(let k=0;k<L*LAPS;k++){const m=ITEMS[k%L];html+=`<div class="cell ${m.t?'t':(k%2?'w':'r')}">${m.s}</div>`}
-strip.innerHTML=html; // L is even (30), so the stripes line up across laps
+for(let k=0;k<L*LAPS;k++){const i=k%L,m=ITEMS[i];html+=`<div class="cell ${m.t?'t':(i%2?'w':'r')}">${m.s}</div>`}
+strip.innerHTML=html;
 
 let pos=L+Math.floor(Math.random()*L); // strip index sitting in the window
 const place=()=>{strip.style.transform=`translateY(${-(pos-CENTER)*row()}px)`};
@@ -152,6 +169,14 @@ const showPct=()=>{sliderOut.textContent=slider.value+'%'};
 showPct();
 slider.addEventListener('input',()=>{showPct();try{localStorage.setItem('pool:trickPct',slider.value)}catch(e){}});
 const say=()=>Math.random()*100>=Number(slider.value);
+// Players: 1 or 2+ (group versions of some moves); remembered on this phone.
+const pBtns=[...document.querySelectorAll('.players button')];
+let group=true;
+try{group=localStorage.getItem('pool:players')!=='1'}catch(e){}
+const showPlayers=()=>pBtns.forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.p==='2')===group)));
+showPlayers();
+pBtns.forEach(b=>b.addEventListener('click',()=>{group=b.dataset.p==='2';showPlayers();try{localStorage.setItem('pool:players',group?'2':'1')}catch(e){}}));
+const ver=m=>group&&m.g?{...m,...m.g}:m;
 
 let timerId=null,actx=null;
 function beep(f,d){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.3,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.start();o.stop(actx.currentTime+d)}catch(e){}}
@@ -174,9 +199,9 @@ function show(m){
     document.getElementById('go').onclick=startTimer;
     return;
   }
-  const ok=say();
+  const ok=say(),v=ver(m);
   card.innerHTML=`<span class="badge ${ok?'':'trick'}">${ok?'Say "Captain says…"':'Trick! Don\'t say it'}</span>
-    <div class="move">${m.d}</div><div class="how">${m.h}</div>`;
+    <div class="move">${v.d}</div><div class="how">${v.h}</div>`;
 }
 
 function pick(){
