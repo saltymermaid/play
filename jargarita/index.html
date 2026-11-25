@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#13261f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Jargarita">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Jargarita Advent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--pine:#13261f;--pine2:#1e3a30;--line:#3b5f51;--soft:#b9c7bf;--gold:#f2c46b;--cream:#f8f3e8;--ink:#23302b;
+  --plum:#8a2f4a;--plum-soft:#f4e1e7;--green:#2a5444;--green-soft:#e3ece6;--tan:#ece4d3;--rule:#eee6d6;
+  --serif:Fraunces,Georgia,serif;--sans:"Work Sans",system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--pine);color:#f4efe4;font:15px/1.45 var(--sans)}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);min-height:100vh}
+button{font:inherit;cursor:pointer;color:inherit}
+a{color:var(--gold)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.app{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+
+header.top{padding:18px 16px 8px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.brand{font-family:var(--serif);font-size:28px;line-height:1;font-weight:600}
+.brand em{font-weight:400;color:var(--gold)}
+.sub{font-size:13px;color:var(--soft);margin-top:4px}
+.lang{display:flex;gap:2px;background:var(--pine2);border-radius:10px;padding:3px;flex:none}
+.lang button{border:0;border-radius:8px;background:transparent;color:var(--soft);padding:8px 12px;font-weight:600;font-size:13px;min-height:40px;min-width:44px}
+.lang button[aria-pressed=true]{background:var(--gold);color:var(--pine)}
+
+.doors{padding:14px 16px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;flex:1;align-content:start}
+@media (min-width:480px){.doors{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.door{height:92px;border-radius:12px 12px 6px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-decoration:none;
+  background:var(--pine2);color:#f4efe4;border:1.5px solid var(--line)}
+.door b{font-family:var(--serif);font-size:28px;font-weight:600;line-height:1}
+.door span{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;min-height:14px}
+.door.past{background:transparent;color:#8fa89b;border:1.5px dashed var(--line)}
+.door.today{background:var(--gold);color:var(--pine);border:2px solid var(--gold);box-shadow:0 0 0 3px var(--pine),0 0 0 5px var(--gold)}
+.door.listed::after{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.7}
+.jokers{padding:18px 16px 0}
+.jokers h2{font:600 13px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin:0 0 8px}
+.jokers div{display:flex;flex-wrap:wrap;gap:8px}
+.jokers a{min-height:44px;border-radius:999px;border:1.5px solid var(--plum-soft);color:var(--plum-soft);display:flex;align-items:center;justify-content:center;
+  padding:6px 14px;text-decoration:none;font-size:13px;font-weight:600}
+
+nav.tabs{margin-top:18px;border-top:1px solid #2c4a3f;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs a{min-height:60px;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:#f4efe4;font-weight:600;font-size:14px}
+nav.tabs a+a{border-left:1px solid #2c4a3f}
+.badge{background:var(--gold);color:var(--pine);border-radius:999px;font-size:12px;padding:0 7px;min-width:20px;text-align:center}
+
+.bar{padding:14px 16px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.back{min-height:44px;display:flex;align-items:center;gap:4px;text-decoration:none;color:var(--gold);font-weight:600;font-size:14px}
+.dayrow{padding:0 16px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dayrow .tile{width:56px;height:62px;border-radius:10px 10px 4px 4px;background:var(--gold);color:var(--pine);display:flex;align-items:center;justify-content:center;
+  font-family:var(--serif);font-size:28px;font-weight:600;flex:none}
+.dayrow .tile.small{font-size:15px}
+.dayrow .when{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--soft)}
+.dayrow .open{font-family:var(--serif);font-size:18px;color:var(--gold)}
+.arrows{display:flex;gap:6px}
+.round{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center;padding:0}
+.round:disabled{opacity:.3;cursor:default}
+
+.sheet{flex:1;background:var(--cream);color:var(--ink);border-radius:22px 22px 0 0;padding:22px 18px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.jar{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--plum)}
+.sheet h1{margin:-8px 0 0;font:600 36px/1.05 var(--serif)}
+.sheet h2{margin:6px 0 0;font:600 24px/1.1 var(--serif)}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--green-soft);color:var(--green)}
+.pill.plum{background:var(--plum-soft);color:var(--plum)}
+.serves{display:flex;align-items:center;gap:10px}
+.serves .lbl{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--green);flex:1}
+.seg{display:flex;background:var(--tan);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;border-radius:8px;background:transparent;color:#5b6660;padding:8px 12px;font-size:14px;font-weight:600;min-height:40px;min-width:48px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.box{background:#fff;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.box .h{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--green)}
+.box ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.box li{display:grid;grid-template-columns:4.6em 1fr;gap:8px}
+.box li .a{font-weight:600;color:var(--plum);font-variant-numeric:tabular-nums}
+.box .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;border-top:1px solid var(--rule);padding-top:10px;font-size:14px}
+.box .two div div{font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--green)}
+.hint{font-size:13px;color:#5b6660;margin:0}
+.method{margin:0;font-size:15px}
+.swap{margin:0;font-size:14px;background:var(--green-soft);padding:10px 12px;border-radius:10px}
+.swap b{color:var(--green);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;margin-right:6px}
+.big{min-height:50px;border:0;border-radius:12px;background:var(--pine);color:var(--gold);font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.big.ghost{background:transparent;color:var(--pine);border:1.5px solid var(--pine)}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+
+.shop li{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.shop li:last-child{border-bottom:0}
+.shop input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--green);flex:none}
+.shop label{flex:1;display:flex;flex-direction:column;cursor:pointer}
+.shop label small{color:#5b6660;font-size:12.5px}
+.shop li.done label{text-decoration:line-through;color:#8a948f}
+.shop .amt{font-weight:600;color:var(--plum);white-space:nowrap}
+.daychips{display:flex;flex-wrap:wrap;gap:6px}
+.daychips button{border:1px solid #d9cfbb;background:#fff;border-radius:999px;padding:6px 10px;font-size:13px;min-height:36px;color:var(--ink);display:flex;gap:6px;align-items:center}
+.daychips button span{color:var(--plum);font-weight:600}
+.empty{color:#5b6660;margin:0}
+.deck ol,.deck ul.plain{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
+.deck p{margin:0}
+.kit{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.kit li{background:var(--green-soft);border-radius:6px;padding:4px 10px;font-size:14px}
+
+#print{display:none}
+@media print{
+  @page{size:5in 7in;margin:.35in}
+  body{background:#fff;color:#000;padding:0}
+  .app{display:none!important}
+  #print{display:block}
+  .pc{break-after:page;font:11pt/1.4 var(--sans);color:#000;display:flex;flex-direction:column;gap:8pt}
+  .pc .jar{color:#7a2348}
+  .pc h1{font:600 22pt/1.05 var(--serif);margin:0}
+  .pc ul{margin:0;padding:0;list-style:none}
+  .pc li{display:grid;grid-template-columns:5em 1fr;gap:6pt}
+  .pc .foot{margin-top:auto;font-size:8pt;letter-spacing:.1em;text-transform:uppercase;color:#555;display:flex;justify-content:space-between}
+  .pc .swap{background:#eef4f0}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div id="print" aria-hidden="true"></div>
+
+<script src="data.js"></script>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("jargarita:" + k); return v == null ? d : JSON.parse(v); } catch (_) { return d; } },
+  set(k, v) { try { localStorage.setItem("jargarita:" + k, JSON.stringify(v)); } catch (_) {} }
+};
+const ICON = {
+  left: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',
+  right: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+  list: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>',
+  deck: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/></svg>',
+  check: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>'
+};
+
+/* ---------- words ---------- */
+const T = {
+  en: {
+    sub: "December · tap a day", subBefore: "Starts December 1 · tap a day to peek", lang: "Language",
+    today: "Today", shop: "Shopping list", deck: "How it works", allDoors: "All doors", prev: "Previous day", next: "Next day",
+    month: d => "December " + d, weekday: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],
+    open: (d, r) => "Open box " + d, making: "Making", need: "You'll need", rim: "Rim", gar: "Garnish", swap: "Pantry swap",
+    same: "Germany drinks this tonight too", own: "Germany has its own drink tonight",
+    add: "Add to shopping list", added: "On the shopping list", jamHint: "The mini jar holds about 2 tbsp. Top up from a regular jar of the same jam if you have one.",
+    shopTitle: "Shopping list", shopEmpty: "Nothing here yet. Open a door and tap “Add to shopping list”, or add a whole week:",
+    shopFor: "For these days", tapRemove: "tap a day to remove it", week: "Add next 7 days", all: "Add all 24", clear: "Clear list",
+    copy: "Copy list", copied: "Copied", share: "Share", rimsHead: "Rims and garnishes", days: "day", daysP: "days",
+    deckTitle: "How it works", print: "Print all 24 cards", jokers: "Cherry jokers"
+  },
+  de: {
+    sub: "Dezember · tippe auf einen Tag", subBefore: "Los geht's am 1. Dezember · zum Spicken antippen", lang: "Sprache",
+    today: "Heute", shop: "Einkaufsliste", deck: "So geht's", allDoors: "Alle Türchen", prev: "Vorheriger Tag", next: "Nächster Tag",
+    month: d => d + ". Dezember", weekday: ["So.","Mo.","Di.","Mi.","Do.","Fr.","Sa."],
+    open: (d, r) => r.door === "Extra" ? "Extra-Glas Kirsche" : "Türchen " + r.door + " öffnen", making: "Für", need: "Du brauchst", rim: "Rand", gar: "Deko", swap: "Vorrats-Variante",
+    same: "Heute dasselbe wie in den USA", own: "Nur in Deutschland",
+    add: "Auf die Einkaufsliste", added: "Steht auf der Einkaufsliste", jamHint: "Ein Mini-Glas hat etwa 2 EL. Notfalls mit einem normalen Glas derselben Sorte aufstocken.",
+    shopTitle: "Einkaufsliste", shopEmpty: "Noch leer. Öffne ein Türchen und tippe „Auf die Einkaufsliste“ oder nimm gleich eine ganze Woche:",
+    shopFor: "Für diese Tage", tapRemove: "zum Entfernen antippen", week: "Nächste 7 Tage", all: "Alle 24", clear: "Liste leeren",
+    copy: "Liste kopieren", copied: "Kopiert", share: "Teilen", rimsHead: "Ränder und Deko", days: "Tag", daysP: "Tage",
+    deckTitle: "So geht's", print: "Alle Karten drucken", jokers: "Kirsch-Joker"
+  }
+};
+
+/* ---------- amounts ---------- */
+const FR = {"¼":.25,"½":.5,"¾":.75,"⅓":1/3,"⅔":2/3};
+function parseAmt(s) {
+  const m = String(s).match(/^(\d+(?:[.,]\d+)?)?\s*([¼½¾⅓⅔])?\s*(.*)$/);
+  if (!m || (!m[1] && !m[2])) return null;
+  return { n: (m[1] ? parseFloat(m[1].replace(",", ".")) : 0) + (m[2] ? FR[m[2]] : 0), unit: m[3] };
+}
+const METRIC = /^(cl|ml|l)$/i;
+function fmtNum(n, unit, lang) {
+  if (METRIC.test(unit)) {
+    const r = Math.round(n * 2) / 2;
+    return lang === "de" ? String(r).replace(".", ",") : String(r);
+  }
+  const whole = Math.floor(n + 1e-9), rest = n - whole;
+  const opts = [[0,""],[.25,"¼"],[1/3,"⅓"],[.5,"½"],[2/3,"⅔"],[.75,"¾"],[1,""]];
+  let best = opts[0];
+  for (const o of opts) if (Math.abs(rest - o[0]) < Math.abs(rest - best[0])) best = o;
+  const w = whole + (best[0] === 1 ? 1 : 0);
+  return (w ? String(w) : "") + best[1] || "0";
+}
+function scale(amt, k, lang) {
+  if (k === 1) return amt;
+  const p = parseAmt(amt);
+  if (!p) return amt + " ×" + k;
+  const num = fmtNum(p.n * k, p.unit, lang);
+  let unit = p.unit;
+  if (lang === "en" && unit === "pinch") unit = "pinches";
+  if (lang === "en" && unit === "cup" && p.n * k > 1) unit = "cups";
+  return (num + " " + unit).trim();
+}
+
+/* ---------- state ---------- */
+const S = {
+  lang: store.get("lang", (navigator.language || "").toLowerCase().startsWith("de") ? "de" : "en"),
+  mult: store.get("mult", 1),
+  shop: store.get("shop", {}),          // { "7": 2, ... } day -> drinks
+  ticked: store.get("ticked", {})       // { en: {...}, de: {...} }
+};
+function todayDay() {
+  const d = new Date();
+  if (d.getMonth() === 11) return Math.min(d.getDate(), 24);
+  return null;
+}
+const recipe = (day, lang) => (lang === "de" ? JAR.de : JAR.us)[day - 1];
+const t = () => T[S.lang];
+
+/* ---------- routing ---------- */
+function route() {
+  const h = location.hash.replace(/^#\/?/, "");
+  const m = h.match(/^day\/(\d+)$/), j = h.match(/^joker\/(\d)$/);
+  if (m && +m[1] >= 1 && +m[1] <= 24) return { view: "card", day: +m[1] };
+  if (j && +j[1] >= 1 && +j[1] <= 3) return { view: "joker", n: +j[1] };
+  if (h === "shop") return { view: "shop" };
+  if (h === "deck") return { view: "deck" };
+  return { view: "doors" };
+}
+function render() {
+  document.documentElement.lang = S.lang;
+  const r = route(), app = $("#app");
+  app.innerHTML = r.view === "card" ? viewCard(recipe(r.day, S.lang), r.day)
+    : r.view === "joker" ? viewCard(JAR.jokers[r.n - 1], null, r.n)
+    : r.view === "shop" ? viewShop()
+    : r.view === "deck" ? viewDeck()
+    : viewDoors();
+  if (r.view !== "doors") window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", render);
+
+const langToggle = () => `<div class="lang" role="group" aria-label="${t().lang}">
+  <button type="button" data-lang="en" aria-pressed="${S.lang === "en"}">EN</button>
+  <button type="button" data-lang="de" aria-pressed="${S.lang === "de"}">DE</button></div>`;
+const backBar = () => `<div class="bar"><a class="back" href="#/">${ICON.left}${t().allDoors}</a>${langToggle()}</div>`;
+
+/* ---------- views ---------- */
+function viewDoors() {
+  const tt = t(), today = todayDay(), de = S.lang === "de";
+  const doors = JAR.us.map((_, i) => {
+    const d = i + 1, r = recipe(d, S.lang);
+    const cls = today && d === today ? "today" : today && d < today ? "past" : "";
+    const sub = de ? (r.door === "Extra" ? "Extra" : "Tür " + r.door) : (cls === "today" ? tt.today : "");
+    const label = de ? `${d}. Dezember, ${sub}` : `December ${d}${cls === "today" ? ", today" : ""}`;
+    return `<a class="door ${cls} ${S.shop[d] ? "listed" : ""}" href="#/day/${d}" aria-label="${esc(label)}"><b>${d}</b><span>${esc(sub)}</span></a>`;
+  }).join("");
+  const jokers = de ? `<section class="jokers" aria-label="${tt.jokers}"><h2>${tt.jokers}</h2><div>${
+    JAR.jokers.map((j, i) => `<a href="#/joker/${i + 1}">${esc(j.name)}</a>`).join("")}</div></section>` : "";
+  const n = Object.keys(S.shop).length;
+  return `<header class="top"><div><div class="brand">Jargarita <em>Advent</em></div>
+    <div class="sub">${today ? tt.sub : tt.subBefore}</div></div>${langToggle()}</header>
+    <main class="doors">${doors}</main>${jokers}
+    <nav class="tabs" aria-label="${tt.shop}, ${tt.deck}">
+      <a href="#/shop">${ICON.list}${tt.shop}${n ? ` <span class="badge">${n}</span>` : ""}</a>
+      <a href="#/deck">${ICON.deck}${tt.deck}</a></nav>`;
+}
+
+function viewCard(r, day, joker) {
+  const tt = t(), de = S.lang === "de", k = S.mult;
+  const date = day ? new Date(2026, 11, day) : null;
+  const tile = day ? `<div class="tile">${day}</div>` : `<div class="tile small">Joker</div>`;
+  const when = day ? `${tt.weekday[date.getDay()]}, ${tt.month(day)}` : "Joker " + joker + " / 3";
+  const open = day ? tt.open(day, r) : (de ? "Statt eines Haselnuss-Abends" : "");
+  const nav = day ? `<div class="arrows">
+      <button class="round" type="button" data-go="${day - 1}" aria-label="${tt.prev}" ${day === 1 ? "disabled" : ""}>${ICON.left}</button>
+      <button class="round" type="button" data-go="${day + 1}" aria-label="${tt.next}" ${day === 24 ? "disabled" : ""}>${ICON.right}</button></div>` : "";
+  const tag = de ? r.tag : `${r.group} · ${r.spirit}`;
+  const pair = day ? (de ? (r.same ? tt.same : tt.own) : (JAR.de[day - 1].same ? tt.same : tt.own)) : "";
+  const jam = r.ing.find(([, b]) => /konfitüre|aufstrich|\bjam\b|spread/i.test(b));
+  const jamOver = jam && parseAmt(jam[0]) && parseAmt(jam[0]).n * k > 2;
+  const listed = day && S.shop[day];
+  return `${backBar()}
+    <div class="dayrow"><div style="display:flex;align-items:center;gap:12px">${tile}
+      <div><div class="when">${esc(when)}</div><div class="open">${esc(open)}</div></div></div>${nav}</div>
+    <main class="sheet">
+      <div class="jar">${esc(r.jar)}</div>
+      <h1>${esc(r.name)}</h1>
+      <div class="pills"><span class="pill">${esc(tag)}</span>${pair ? `<span class="pill plum">${esc(pair)}</span>` : ""}</div>
+      <div class="serves"><span class="lbl">${tt.making}</span>
+        <div class="seg" role="group" aria-label="${tt.making}">${[1, 2, 4].map(n =>
+          `<button type="button" data-mult="${n}" aria-pressed="${k === n}">×${n}</button>`).join("")}</div></div>
+      <div class="box"><div class="h">${tt.need}</div>
+        <ul>${r.ing.map(([a, b]) => `<li><span class="a">${esc(scale(a, k, S.lang))}</span><span>${esc(b)}</span></li>`).join("")}</ul>
+        <div class="two"><div><div>${tt.rim}</div>${esc(r.rim)}</div><div><div>${tt.gar}</div>${esc(r.gar)}</div></div></div>
+      ${jamOver ? `<p class="hint">${tt.jamHint}</p>` : ""}
+      <p class="method">${esc(r.method)}</p>
+      <p class="swap"><b>${tt.swap}</b>${esc(r.swap)}</p>
+      ${day ? `<button class="big ${listed ? "ghost" : ""}" type="button" data-toggle-shop="${day}">${listed ? ICON.check + tt.added : tt.add}</button>` : ""}
+    </main>`;
+}
+
+function shopItems() {
+  const lang = S.lang, items = new Map(), extras = new Map();
+  const skip = /^(jam|jam \(the whole jar\)|spread|konfitüre|aufstrich)$/i;
+  for (const [d, k] of Object.entries(S.shop)) {
+    const r = recipe(+d, lang);
+    for (const [a, b] of r.ing) {
+      if (skip.test(b.trim())) continue;
+      const name = b.replace(/,? (to top|zum Auffüllen)$/i, "").replace(/\s*\(.*\)$/, "").trim();
+      const key = name.toLowerCase();
+      const p = parseAmt(a);
+      const it = items.get(key) || { name, amts: {}, loose: [], days: new Set() };
+      if (p) it.amts[p.unit] = (it.amts[p.unit] || 0) + p.n * k;
+      else it.loose.push(a);
+      it.days.add(+d);
+      items.set(key, it);
+    }
+    for (const v of [r.rim, r.gar]) {
+      for (const part of v.split(/,\s*| \+ |, then | dann /)) {
+        const name = part.replace(/\s*\(.*\)$/, "").trim();
+        if (!name || /^(none|keiner)/i.test(name)) continue;
+        const e = extras.get(name.toLowerCase()) || { name, days: new Set() };
+        e.days.add(+d); extras.set(name.toLowerCase(), e);
+      }
+    }
+  }
+  const fmt = it => [...Object.entries(it.amts).map(([u, n]) => (fmtNum(n, u, lang) + " " + u).trim()), ...it.loose].join(" + ");
+  const sortD = s => [...s].sort((a, b) => a - b);
+  return {
+    main: [...items.values()].map(it => ({ key: "i:" + it.name.toLowerCase(), name: it.name, amt: fmt(it), days: sortD(it.days) })).sort((a, b) => a.name.localeCompare(b.name, lang)),
+    extra: [...extras.values()].map(e => ({ key: "x:" + e.name.toLowerCase(), name: e.name, amt: "", days: sortD(e.days) })).sort((a, b) => a.name.localeCompare(b.name, lang))
+  };
+}
+const dayLabel = (days, tt) => (days.length > 1 ? tt.daysP : tt.days) + " " + days.join(", ");
+
+function viewShop() {
+  const tt = t(), days = Object.keys(S.shop).map(Number).sort((a, b) => a - b);
+  const ticked = S.ticked[S.lang] || {};
+  if (!days.length) return `${backBar()}<main class="sheet"><h1>${tt.shopTitle}</h1><p class="empty">${tt.shopEmpty}</p>
+    <div class="row"><button class="big" type="button" data-bulk="week">${tt.week}</button><button class="big ghost" type="button" data-bulk="all">${tt.all}</button></div></main>`;
+  const { main, extra } = shopItems();
+  const li = it => `<li class="${ticked[it.key] ? "done" : ""}"><input type="checkbox" id="${esc(it.key)}" data-tick="${esc(it.key)}" ${ticked[it.key] ? "checked" : ""}>
+    <label for="${esc(it.key)}"><span>${esc(it.name)}</span><small>${esc(dayLabel(it.days, tt))}</small></label>${it.amt ? `<span class="amt">${esc(it.amt)}</span>` : ""}</li>`;
+  return `${backBar()}<main class="sheet shop">
+    <h1>${tt.shopTitle}</h1>
+    <div class="box"><div class="h">${tt.shopFor} · ${tt.tapRemove}</div>
+      <div class="daychips">${days.map(d => `<button type="button" data-remove="${d}">${d}${S.shop[d] > 1 ? ` <span>×${S.shop[d]}</span>` : ""}</button>`).join("")}</div></div>
+    <div class="box"><ul>${main.map(li).join("")}</ul></div>
+    <div class="box"><div class="h">${tt.rimsHead}</div><ul>${extra.map(li).join("")}</ul></div>
+    <div class="row"><button class="big" type="button" data-copy>${tt.copy}</button>${navigator.share ? `<button class="big ghost" type="button" data-share>${tt.share}</button>` : ""}</div>
+    <button class="big ghost" type="button" data-clear>${tt.clear}</button>
+  </main>`;
+}
+function shopText() {
+  const tt = t(), { main, extra } = shopItems();
+  return [tt.shopTitle + " · Jargarita", "", ...main.map(i => `- ${i.name}${i.amt ? ": " + i.amt : ""} (${dayLabel(i.days, tt)})`),
+    "", tt.rimsHead + ":", ...extra.map(i => `- ${i.name} (${dayLabel(i.days, tt)})`)].join("\n");
+}
+
+const DECK = {
+  en: `<h2>The base jargarita</h2>
+    <div class="box"><ul><li><span class="a">2 oz</span><span>tequila</span></li><li><span class="a">2 oz</span><span>margarita mix</span></li><li><span class="a">1 tbsp</span><span>jam</span></li><li><span class="a"></span><span>ice and one big jam jar with a lid</span></li></ul></div>
+    <ol><li>Open today's box and tap today's door here.</li><li>Spoon the jam into a big jam jar, loosen it in the tequila, then add the mix and ice.</li><li>Lid on, shake hard for 15 seconds, and drink it from the jar.</li></ol>
+    <p class="swap"><b>Tequila key</b>Blanco for bright, citrus, berry and tropical jars. Reposado for honey, fig, orchard and spice. The three dessert spreads skip the margarita mix and become caramel and chocolate drinks.</p>
+    <h2>Level 1 · The Pantry Kit</h2><p>Get these and every card works, using its Pantry swap.</p>
+    <ul class="kit"><li>Blanco tequila, 1.75 L</li><li>Margarita mix, about 30 oz</li><li>Limes, a bag</li><li>Salt</li><li>Sugar</li><li>Tajín</li><li>Club soda or ginger beer</li><li>Milk</li></ul>
+    <h2>Level 2 · Bar cart</h2><p>All optional. In parentheses: the December days you need it.</p>
+    <ul class="plain"><li>Reposado tequila, 750 ml (1, 2, 4, 19, 22–24)</li><li>Grand Marnier, mini (11, 18)</li><li>Coffee liqueur, mini (23, 24)</li><li>Mezcal, mini (10)</li><li>Prosecco, mini bottle (15)</li><li>Orange bitters (4)</li><li>Grapefruit soda, 1 can (5)</li><li>Pineapple juice, small can (13)</li><li>Apple cider (1)</li><li>Chamomile tea (14)</li><li>Espresso or cold brew (23)</li><li>Half-and-half (24)</li><li>Whipped cream (22)</li></ul>
+    <h2>Level 2 · Kitchen</h2>
+    <ul class="plain"><li>Lemon (8), orange (4, 11), mandarin (18), grapefruit (5)</li><li>Apple (1), mango (9), peach (20)</li><li>Jalapeño (12), fresh ginger (20)</li><li>Strawberries (15–17), raspberries (14, 24), blueberries (21)</li><li>Mint (13, 21), basil (6), rosemary (19)</li><li>Dried apricots (3)</li><li>Flaky salt (23), smoked salt (10), brown sugar (2), chamoy (9)</li><li>Cinnamon (1, 22), nutmeg (2), cardamom (4), black peppercorns (12)</li><li>Cocoa powder (24), coffee beans (23)</li><li>Blender (16)</li></ul>`,
+  de: `<h2>Die Basis-Jargarita</h2>
+    <div class="box"><ul><li><span class="a">6 cl</span><span>Tequila</span></li><li><span class="a">6 cl</span><span>Margarita-Mix</span></li><li><span class="a">1 EL</span><span>Konfitüre</span></li><li><span class="a"></span><span>Eis und ein großes Marmeladenglas mit Deckel</span></li></ul></div>
+    <ol><li>Hier das heutige Türchen antippen. Oben steht, welches Türchen im Kalender dran ist.</li><li>Konfitüre ins große Glas löffeln, im Tequila lösen, dann Mix und Eis dazu.</li><li>Deckel drauf, 15 Sekunden kräftig schütteln und direkt aus dem Glas trinken.</li></ol>
+    <p class="swap"><b>Hausgemachter Mix</b>Kein Margarita-Mix im Laden? Pro Drink: 3 cl Limettensaft, 2 cl Triple Sec und 1 cl Zuckersirup.</p>
+    <p class="swap"><b>Die Reihenfolge</b>Die Türchen springen, damit ihr an 17 Abenden dasselbe trinkt wie die USA. Am 14. bleibt das Türchen zu: dann kommt das Extra-Glas Kirschkonfitüre dran. Die drei Kirsch-Joker ersetzen jeden Haselnuss-Abend, den ihr lieber auslasst.</p>
+    <h2>Stufe 1 · Die Vorratskiste</h2><p>Mit diesen Sachen klappt jede Karte, mit der Vorrats-Variante.</p>
+    <ul class="kit"><li>Blanco-Tequila, 2 × 0,7 l</li><li>Wodka, 0,7 l</li><li>Margarita-Mix, ca. 1 l</li><li>Limetten, ein Netz</li><li>Salz</li><li>Zucker</li><li>Tajín oder Chili-Limetten-Salz</li><li>Sprudelwasser oder Ginger Beer</li><li>Milch</li><li>Kirschkonfitüre, 1 großes Glas</li></ul>
+    <h2>Stufe 2 · Barwagen</h2><p>Alles optional. In Klammern: an welchem Dezembertag.</p>
+    <ul class="plain"><li>Reposado-Tequila, 0,7 l (1., 4., 19., 22.–24.)</li><li>Mezcal, klein (10.)</li><li>Kaffeelikör (6., 23., 24.)</li><li>Orangenlikör (18.)</li><li>Williams-Christ-Birnenbrand, klein (4.)</li><li>Kirschwasser, klein (12.)</li><li>Eierlikör (16.)</li><li>Sekt (14., 15.)</li><li>Trockener Riesling (11.)</li><li>Trockener Rotwein (2.)</li><li>Grapefruit-Limo (5.)</li><li>Ananassaft (13.)</li><li>Naturtrüber Apfelsaft (1.)</li><li>Ginger Beer (3.)</li><li>Espresso oder Cold Brew (23.)</li><li>Sahne (6., 12.), Kaffeesahne (24.)</li><li>Schwarzer Tee (nur Joker)</li></ul>
+    <h2>Stufe 2 · Küche</h2>
+    <ul class="plain"><li>Zitrone (8.), Grapefruit (5.), Mandarinen (4., 18.)</li><li>Apfel (1.), Mango (9.), Pfirsich (20.)</li><li>Weintrauben zum Einfrieren (11.)</li><li>Erdbeeren (15., 17.), Himbeeren (24.), Heidelbeeren (21.)</li><li>Frischer Ingwer (20.)</li><li>Minze (13., 21.), Rosmarin (19.)</li><li>Getrocknete Aprikosen (3.)</li><li>Fleur de Sel (23.), Rauchsalz (10.)</li><li>Chamoy, falls auffindbar (9.)</li><li>Zimt (1., 4., 16., 22.), Sternanis (4.), Muskatnuss (16.)</li><li>Kakaopulver (6., 12., 24.), Kaffeebohnen (23.)</li><li>Zartbitterschokolade (6., 12.), Sprühsahne (12., 22.)</li><li>Orange und Zimtstangen (nur Joker)</li></ul>`
+};
+function viewDeck() {
+  return `${backBar()}<main class="sheet deck"><h1>${t().deckTitle}</h1>${DECK[S.lang]}
+    <button class="big" type="button" data-print>${t().print}</button></main>`;
+}
+function printCards() {
+  const tt = t(), de = S.lang === "de", list = (de ? [...JAR.de, ...JAR.jokers] : JAR.us);
+  $("#print").innerHTML = list.map((r, i) => {
+    const head = r.day ? (de ? (r.door === "Extra" ? "Extra-Glas" : "Tür " + r.door) + " · " + r.jar : "Day " + r.day + " · " + r.jar) : "Joker · " + r.jar;
+    return `<section class="pc"><div class="jar">${esc(head)}</div><h1>${esc(r.name)}</h1>
+      <div><b>${tt.need}</b><ul>${r.ing.map(([a, b]) => `<li><span>${esc(a)}</span><span>${esc(b)}</span></li>`).join("")}</ul></div>
+      <div><b>${tt.rim}:</b> ${esc(r.rim)} · <b>${tt.gar}:</b> ${esc(r.gar)}</div>
+      <p style="margin:0">${esc(r.method)}</p><p class="swap"><b>${tt.swap}</b>${esc(r.swap)}</p>
+      <div class="foot"><span>Jargarita Advent · 2026${de ? " · Deutschland" : ""}</span><span>${r.day ? (de ? r.day + ". Dezember" : "Day " + r.day) : "Joker"}</span></div></section>`;
+  }).join("");
+  window.print();
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click", e => {
+  const b = e.target.closest("button,[data-tick]");
+  if (!b) return;
+  const d = b.dataset;
+  if (d.lang) { S.lang = d.lang; store.set("lang", S.lang); render(); }
+  else if (d.go) { location.hash = "#/day/" + d.go; }
+  else if (d.mult) { S.mult = +d.mult; store.set("mult", S.mult); render(); }
+  else if (d.toggleShop) {
+    const day = d.toggleShop;
+    if (S.shop[day]) delete S.shop[day]; else S.shop[day] = S.mult;
+    store.set("shop", S.shop); render();
+  }
+  else if (d.remove) { delete S.shop[d.remove]; store.set("shop", S.shop); render(); }
+  else if (d.bulk) {
+    const start = todayDay() || 1, end = d.bulk === "all" ? 24 : Math.min(24, start + 6);
+    for (let i = d.bulk === "all" ? 1 : start; i <= end; i++) S.shop[i] = S.shop[i] || S.mult;
+    store.set("shop", S.shop); render();
+  }
+  else if ("clear" in d) { S.shop = {}; S.ticked = {}; store.set("shop", S.shop); store.set("ticked", S.ticked); render(); }
+  else if ("copy" in d) {
+    const done = () => { b.textContent = t().copied; setTimeout(() => { b.textContent = t().copy; }, 1500); };
+    try { navigator.clipboard.writeText(shopText()).then(done, () => alert(shopText())); } catch (_) { alert(shopText()); }
+  }
+  else if ("share" in d) { navigator.share({ title: "Jargarita", text: shopText() }).catch(() => {}); }
+  else if ("print" in d) { printCards(); }
+});
+document.addEventListener("change", e => {
+  const k = e.target.dataset && e.target.dataset.tick;
+  if (!k) return;
+  const m = S.ticked[S.lang] = S.ticked[S.lang] || {};
+  if (e.target.checked) m[k] = true; else delete m[k];
+  store.set("ticked", S.ticked);
+  e.target.closest("li").classList.toggle("done", e.target.checked);
+});
+
+render();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
