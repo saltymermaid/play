@@ -64,6 +64,12 @@ button{font:inherit;cursor:pointer}
 .count{font-size:72px;font-weight:800;line-height:1;color:var(--red);font-variant-numeric:tabular-nums}
 .go{align-self:center;min-height:56px;min-width:180px;border:0;border-radius:16px;background:var(--sun);color:#3a2a00;font-size:24px;font-weight:800;box-shadow:0 5px 0 #b38f10}
 .go:focus-visible{outline:4px solid var(--red);outline-offset:3px}
+.tricks{width:100%;background:#ffffff1f;border:3px solid #ffffff55;border-radius:18px;padding:12px 16px 14px}
+.tricks label{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:19px}
+.tricks output{font-size:24px;color:var(--sun);font-variant-numeric:tabular-nums}
+.tricks small{display:block;font-size:14px;font-weight:500;opacity:.85;margin-top:2px}
+.tricks input{width:100%;margin:10px 0 0;height:36px;accent-color:var(--sun);cursor:pointer}
+.tricks input:focus-visible{outline:3px solid var(--sun);outline-offset:3px;border-radius:8px}
 @media(prefers-reduced-motion:reduce){.strip.rolling{transition-duration:.6s}}
 </style>
 </head>
@@ -82,6 +88,11 @@ button{font:inherit;cursor:pointer}
     <div class="how">Read the move out loud. If it says Trick, leave off "Captain says."</div>
   </div>
   <button id="spin">SPIN</button>
+  <div class="tricks">
+    <label for="trickPct">Trick calls <output id="trickOut">15%</output></label>
+    <small>How often the Captain leaves off "Captain says"</small>
+    <input type="range" id="trickPct" min="0" max="50" step="5" value="15">
+  </div>
 </main>
 <script>
 {
@@ -134,7 +145,13 @@ const place=()=>{strip.style.transform=`translateY(${-(pos-CENTER)*row()}px)`};
 place();
 
 let recent=[];
-const say=()=>Math.random()>0.15; // 15% are trick calls
+// Share of calls that are tricks, from the slider; remembered on this phone.
+const slider=document.getElementById('trickPct'),sliderOut=document.getElementById('trickOut');
+try{const saved=localStorage.getItem('pool:trickPct');if(saved!==null)slider.value=saved}catch(e){}
+const showPct=()=>{sliderOut.textContent=slider.value+'%'};
+showPct();
+slider.addEventListener('input',()=>{showPct();try{localStorage.setItem('pool:trickPct',slider.value)}catch(e){}});
+const say=()=>Math.random()*100>=Number(slider.value);
 
 let timerId=null,actx=null;
 function beep(f,d){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.3,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.start();o.stop(actx.currentTime+d)}catch(e){}}
