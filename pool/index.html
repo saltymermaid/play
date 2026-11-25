@@ -17,12 +17,12 @@
 <style>
 /*
 VOICE: loud, sunny, kid-party; readable at arm's length with wet hands.
-IDEA: a lifeguard's ring buoy turned into a prize wheel.
-PICTURE: big striped buoy wheel over rippling pool water, pointer at top.
+IDEA: a striped lifeguard drum that rolls every move past a window.
+PICTURE: tall red/white reel, yellow pointers on the middle row.
 COLOUR and TYPE: pool turquoise ground, buoy red/white, sunny yellow accent; Baloo 2.
-LAYOUT: title, wheel, giant result card, huge spin button, toggles below.
+LAYOUT: title, reel, giant result card, huge spin button.
 */
-:root{color-scheme:light dark;--bg:light-dark(#18b5c9,#0b3d4a);--deep:light-dark(#0e8fa3,#06272f);--ink:#fff;--red:#e8382f;--sun:#ffd23f;--card:light-dark(#ffffff,#0f4a58);--cardink:light-dark(#0b3d4a,#ffffff)}
+:root{color-scheme:light dark;--bg:light-dark(#18b5c9,#0b3d4a);--deep:light-dark(#0e8fa3,#06272f);--ink:#fff;--red:#e8382f;--sun:#ffd23f;--card:light-dark(#ffffff,#0f4a58);--cardink:light-dark(#0b3d4a,#ffffff);--row:64px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -30,45 +30,51 @@ body{background:var(--bg);color:var(--ink);font:17px/1.4 "Baloo 2",system-ui,san
  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
  -webkit-tap-highlight-color:transparent;
  background-image:radial-gradient(ellipse 60px 14px at 20% 30%,#ffffff22,transparent),radial-gradient(ellipse 90px 18px at 75% 15%,#ffffff1f,transparent),radial-gradient(ellipse 70px 14px at 60% 70%,#ffffff1a,transparent),radial-gradient(ellipse 80px 16px at 15% 85%,#ffffff1a,transparent),linear-gradient(var(--bg),var(--deep))}
-main{max-width:520px;margin:0 auto;padding:16px 16px 40px;display:flex;flex-direction:column;align-items:center;gap:14px}
+main{max-width:520px;margin:0 auto;padding:16px 16px 40px;display:flex;flex-direction:column;align-items:center;gap:16px}
 h1{font-size:34px;line-height:1.05;margin:4px 0 0;font-weight:800;text-shadow:0 3px 0 #0006;text-align:center}
-.wrap{position:relative;width:min(88vw,380px);aspect-ratio:1}
-.wrap svg{width:100%;height:100%;display:block}
-#wheel{transition:transform 3.6s cubic-bezier(.12,.75,.12,1);transform-origin:50% 50%}
-.ptr{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-top:34px solid var(--sun);filter:drop-shadow(0 3px 0 #0005);z-index:2}
+
+/* The reel: a drum seen side-on. Five rows show; the middle one is the pick. */
+.reel{position:relative;width:min(100%,360px);height:calc(var(--row)*5);border-radius:26px;overflow:hidden;
+ background:#fff;border:6px solid #fff;box-shadow:0 7px 0 #0003,inset 0 0 0 2px #0002}
+.strip{position:absolute;left:0;right:0;top:0;will-change:transform}
+.strip.rolling{transition:transform 3.8s cubic-bezier(.12,.7,.15,1)}
+.cell{height:var(--row);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:28px;line-height:1;letter-spacing:.3px;padding:0 44px;text-align:center}
+.cell.r{background:var(--red);color:#fff}
+.cell.w{background:#fff;color:#0b3d4a}
+.cell.t{background:var(--sun);color:#3a2a00}
+.shade{position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(#06272fcc,#06272f00 34%,#06272f00 66%,#06272fcc)}
+.window{position:absolute;left:0;right:0;top:calc(var(--row)*2);height:var(--row);pointer-events:none;
+ box-shadow:inset 0 4px 0 var(--sun),inset 0 -4px 0 var(--sun)}
+.ptr{position:absolute;top:calc(var(--row)*2.5);transform:translateY(-50%);width:0;height:0;border-top:16px solid transparent;border-bottom:16px solid transparent;pointer-events:none;
+ filter:drop-shadow(2px 0 0 #0b3d4a) drop-shadow(-2px 0 0 #0b3d4a) drop-shadow(0 2px 0 #0b3d4a) drop-shadow(0 -2px 0 #0b3d4a)}
+.ptr.l{left:0;border-left:26px solid var(--sun)}
+.ptr.rt{right:0;border-right:26px solid var(--sun)}
+
 .card{width:100%;background:var(--card);color:var(--cardink);border-radius:22px;padding:16px 18px;box-shadow:0 6px 0 #0003;text-align:center;min-height:150px;display:flex;flex-direction:column;justify-content:center;gap:4px}
 .badge{align-self:center;font-size:15px;font-weight:800;padding:4px 14px;border-radius:99px;background:var(--sun);color:#3a2a00}
 .badge.trick{background:var(--red);color:#fff}
 .move{font-size:clamp(28px,8vw,40px);font-weight:800;line-height:1.05;text-wrap:balance}
 .how{font-size:17px;opacity:.85}
-.combo .move{font-size:clamp(22px,6vw,30px)}
-.combo ol{margin:4px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
-.combo li b{display:block;font-size:24px;line-height:1.1}
 button{font:inherit;cursor:pointer}
 #spin{width:100%;min-height:84px;border:0;border-radius:22px;background:var(--red);color:#fff;font-size:36px;font-weight:800;box-shadow:0 7px 0 #8f1c16;letter-spacing:.5px}
 #spin:active{transform:translateY(5px);box-shadow:0 2px 0 #8f1c16}
 #spin:disabled{opacity:.7}
-#spin:focus-visible,.tog:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
-.toggles{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.tog{min-height:64px;border-radius:16px;border:3px solid #ffffff88;background:#ffffff1f;color:#fff;font-size:16px;font-weight:700;line-height:1.1;padding:6px}
-.tog[aria-pressed=true]{background:var(--sun);color:#3a2a00;border-color:var(--sun)}
-.tog small{display:block;font-weight:500;font-size:13px}
+#spin:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 .count{font-size:72px;font-weight:800;line-height:1;color:var(--red);font-variant-numeric:tabular-nums}
 .go{align-self:center;min-height:56px;min-width:180px;border:0;border-radius:16px;background:var(--sun);color:#3a2a00;font-size:24px;font-weight:800;box-shadow:0 5px 0 #b38f10}
 .go:focus-visible{outline:4px solid var(--red);outline-offset:3px}
-.note{font-size:14px;opacity:.85;text-align:center;max-width:40ch}
-@media(prefers-reduced-motion:reduce){#wheel{transition-duration:.6s}}
+@media(prefers-reduced-motion:reduce){.strip.rolling{transition-duration:.6s}}
 </style>
 </head>
 <body>
 <main>
   <h1>Captain Says</h1>
-  <div class="wrap" aria-hidden="true">
-    <div class="ptr"></div>
-    <svg viewBox="0 0 400 400"><g id="wheel"></g>
-      <circle cx="200" cy="200" r="46" fill="#fff" stroke="#0003" stroke-width="3"/>
-      <circle cx="200" cy="200" r="30" fill="var(--bg)"/>
-    </svg>
+  <div class="reel" aria-hidden="true">
+    <div class="strip" id="strip"></div>
+    <div class="shade"></div>
+    <div class="window"></div>
+    <div class="ptr l"></div><div class="ptr rt"></div>
   </div>
   <div class="card" id="card" aria-live="polite">
     <span class="badge">Ready, Captain?</span>
@@ -76,12 +82,6 @@ button{font:inherit;cursor:pointer}
     <div class="how">Read the move out loud. If it says Trick, leave off "Captain says."</div>
   </div>
   <button id="spin">SPIN</button>
-  <div class="toggles">
-    <button class="tog" id="tTrick" aria-pressed="true">Trick calls<small>15% skip "Captain says"</small></button>
-    <button class="tog" id="tCombo" aria-pressed="false">Combo<small>chain 2 or 3 moves</small></button>
-    <button class="tog" id="tTreasure" aria-pressed="true">Treasure<small>dive ring hunts</small></button>
-  </div>
-  <p class="note">Speed round: just keep tapping Spin faster and faster.</p>
 </main>
 <script>
 {
@@ -116,30 +116,26 @@ const MOVES=[
  {s:"Touch down",d:"Touch the bottom",h:"Go down, touch the floor with both hands, pop back up"},
  {s:"Silly face",d:"Underwater silly face",h:"Go under and make your silliest face"}
 ];
-const TREASURE={s:"Treasure!",d:"TREASURE!",h:"Throw in the dive rings. Most rings wins!",t:1};
-const COLORS=["#e8382f","#ffffff"];
-const N=12;
-const wheel=document.getElementById('wheel'),card=document.getElementById('card'),btn=document.getElementById('spin');
-const tg={trick:document.getElementById('tTrick'),combo:document.getElementById('tCombo'),treasure:document.getElementById('tTreasure')};
-let slices=[],rot=0,recent=[];
-const on=k=>tg[k].getAttribute('aria-pressed')==='true';
-Object.values(tg).forEach(b=>b.addEventListener('click',()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');build()}));
+const TREASURE={s:"Treasure!",t:1};
+
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function build(){
-  let pool=shuffle(MOVES.filter(m=>!recent.includes(m.s)));
-  if(pool.length<N)pool=pool.concat(shuffle(MOVES.filter(m=>recent.includes(m.s))));
-  slices=pool.slice(0,N);
-  if(on('treasure'))slices[Math.floor(Math.random()*N)]=TREASURE;
-  const a=360/N,r=190,c=200;
-  wheel.innerHTML=`<circle cx="200" cy="200" r="196" fill="#fff" stroke="#0003" stroke-width="4"/>`+slices.map((m,i)=>{
-    const s=(i*a-90-a/2)*Math.PI/180,e=((i+1)*a-90-a/2)*Math.PI/180;
-    const x1=c+r*Math.cos(s),y1=c+r*Math.sin(s),x2=c+r*Math.cos(e),y2=c+r*Math.sin(e);
-    const fill=m.t?"#ffd23f":COLORS[i%2],txt=m.t?"#3a2a00":(i%2?"#0b3d4a":"#fff");
-    return `<path d="M${c},${c} L${x1.toFixed(1)},${y1.toFixed(1)} A${r},${r} 0 0 1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${fill}"/>
-    <text transform="rotate(${i*a} 200 200)" x="200" y="62" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="${m.s.length>8?17:20}" fill="${txt}">${m.s}</text>`;
-  }).join('');
-}
-function say(){return !on('trick')||Math.random()>0.15}
+// One fixed order on the drum, every move once plus Treasure.
+const ITEMS=shuffle([...MOVES,TREASURE]);
+const L=ITEMS.length, LAPS=7, CENTER=2;
+const strip=document.getElementById('strip'),card=document.getElementById('card'),btn=document.getElementById('spin');
+const row=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--row'))||64;
+
+let html='';
+for(let k=0;k<L*LAPS;k++){const m=ITEMS[k%L];html+=`<div class="cell ${m.t?'t':(k%2?'w':'r')}">${m.s}</div>`}
+strip.innerHTML=html; // L is even (30), so the stripes line up across laps
+
+let pos=L+Math.floor(Math.random()*L); // strip index sitting in the window
+const place=()=>{strip.style.transform=`translateY(${-(pos-CENTER)*row()}px)`};
+place();
+
+let recent=[];
+const say=()=>Math.random()>0.15; // 15% are trick calls
+
 let timerId=null,actx=null;
 function beep(f,d){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.3,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.start();o.stop(actx.currentTime+d)}catch(e){}}
 function stopTimer(){if(timerId){clearInterval(timerId);timerId=null}}
@@ -154,40 +150,45 @@ function startTimer(){
       b.textContent='Again 30s';b.onclick=startTimer}},1000);
 }
 function show(m){
-  if(on('combo')&&!m.t){
-    const extra=shuffle(MOVES.filter(x=>x!==m)).slice(0,Math.random()<.5?1:2);
-    const all=[m,...extra],ok=say();
-    card.className='card combo';
-    card.innerHTML=`<span class="badge ${ok?'':'trick'}">${ok?'Say "Captain says…"':'Trick! Don\'t say it'}</span>
-      <div class="move">Combo!</div><ol>${all.map((x,i)=>`<li><b>${i?'then ':''}${x.d}</b><span class="how">${x.h}</span></li>`).join('')}</ol>`;
-    return;
-  }
   if(m.t){
-    card.className='card';
-    card.innerHTML=`<span class="badge">Shout it!</span><div class="move">TREASURE!</div>
-      <div class="how">Toss in the dive rings. 30 seconds to grab as many as you can!</div>
+    card.innerHTML=`<span class="badge">Shout it!</span><div class="move">Treasure grab!</div>
+      <div class="how">Grab as much treasure as you can in 30 seconds, but you have to hold it all at once. Drop something and it goes back in!</div>
       <div id="count" class="count">30</div><button id="go" class="go">Start 30s</button>`;
     document.getElementById('go').onclick=startTimer;
     return;
   }
   const ok=say();
-  card.className='card';
-  card.innerHTML=`<span class="badge ${ok?'':'trick'}">${m.t?'Shout it!':ok?'Say "Captain says…"':'Trick! Don\'t say it'}</span>
+  card.innerHTML=`<span class="badge ${ok?'':'trick'}">${ok?'Say "Captain says…"':'Trick! Don\'t say it'}</span>
     <div class="move">${m.d}</div><div class="how">${m.h}</div>`;
 }
+
+function pick(){
+  const fresh=ITEMS.map((m,i)=>i).filter(i=>!recent.includes(i));
+  return fresh[Math.floor(Math.random()*fresh.length)];
+}
+
+strip.addEventListener('transitionend',()=>{
+  strip.classList.remove('rolling');
+  pos=L+(pos%L); // jump back to an identical spot near the top so the next spin has room
+  place();
+});
+
 btn.addEventListener('click',()=>{
   btn.disabled=true;
   stopTimer();
-  build();
-  const i=Math.floor(Math.random()*N),a=360/N;
-  const target=360-i*a+(Math.random()-.5)*a*.6;
-  rot+=360*5+((target-rot%360)+360)%360;
-  wheel.style.transform=`rotate(${rot}deg)`;
-  card.className='card';card.innerHTML='<div class="move">Spinning…</div>';
-  const m=slices[i];
-  setTimeout(()=>{show(m);if(!m.t){recent.push(m.s);if(recent.length>8)recent.shift()}btn.disabled=false},window.matchMedia('(prefers-reduced-motion: reduce)').matches?700:3700);
+  const t=pick();
+  pos=pos-(pos%L)+L*4+t; // at least three full laps, landing on item t
+  void strip.offsetWidth;
+  strip.classList.add('rolling');
+  place();
+  card.innerHTML='<div class="move">Spinning…</div>';
+  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(()=>{
+    show(ITEMS[t]);
+    recent.push(t);if(recent.length>8)recent.shift();
+    btn.disabled=false;
+  },reduce?700:3900);
 });
-build();
 }
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>

@@ -1,7 +1,7 @@
 // Offline support for this app only (scope is this folder).
 // Same-origin files: network first so updates show up, cache as the fallback.
 // Google Fonts: cache first, so the font still works with no signal.
-const CACHE = "pool-v1";
+const CACHE = "pool-v2";
 const SHELL = ["./", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
