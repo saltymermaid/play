@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Car Games">
+<meta name="theme-color" content="#ffc93c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Car Story Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<style>
+/*
+VOICE: playful, loud, easy for a 7-year-old to read from the back seat
+IDEA: a deck of road-trip cards pulled from the glovebox
+PICTURE: one giant prompt card that flips in with each draw
+COLOUR and TYPE: sunshine yellow ground, deep teal ink, coral accent; Fredoka throughout
+LAYOUT: game tabs on top, giant card, two huge buttons at thumb height
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#ffc93c,#10313a);--ink:light-dark(#123c47,#fff4d6);
+--card:light-dark(#fffaf0,#1b4a56);--accent:#ff5d5d;--soft:light-dark(#ffe08a,#174250);
+--tab:light-dark(#fff1c4,#0c272e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 Fredoka,system-ui,sans-serif;overflow-x:clip;
+padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+-webkit-tap-highlight-color:transparent}
+.wrap{max-width:640px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:16px;padding:18px 16px 24px}
+h1{font-size:30px;line-height:1.05;margin:4px 2px 0;font-weight:700;text-wrap:balance}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tabs button{font:600 16px/1.15 Fredoka,sans-serif;color:var(--ink);background:var(--tab);border:3px solid transparent;border-radius:16px;
+min-height:64px;padding:8px 6px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.tabs button:focus-visible,.big:focus-visible,.small:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.how{margin:0 2px;font-size:16px}
+.card{flex:1;min-height:300px;background:var(--card);border-radius:28px;padding:28px 24px;display:flex;flex-direction:column;justify-content:center;gap:14px;
+box-shadow:0 8px 0 rgba(18,60,71,.25);position:relative;overflow:hidden}
+.card::after{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:var(--accent);opacity:.18}
+.label{font-size:15px;font-weight:600;color:var(--accent);margin:0}
+.prompt{font-size:clamp(28px,7.5vw,42px);line-height:1.12;font-weight:600;margin:0;text-wrap:balance}
+.follow{font-size:17px;margin:0;opacity:.85}
+.card.flip{animation:flip .35s ease}
+@keyframes flip{from{transform:rotateX(70deg) scale(.95);opacity:.3}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.card.flip{animation:none}}
+.row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
+.big{font:700 24px Fredoka,sans-serif;background:var(--accent);color:#fff;border:0;border-radius:22px;min-height:76px;cursor:pointer;box-shadow:0 6px 0 #c23e3e}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 #c23e3e}
+.small{font:600 18px Fredoka,sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:22px;min-height:76px;cursor:pointer}
+.count{text-align:center;font-size:14px;margin:0;opacity:.75}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Car story games</h1>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <p class="how" id="how"></p>
+  <section class="card" id="card" aria-live="polite">
+    <p class="label" id="label"></p>
+    <p class="prompt" id="prompt"></p>
+    <p class="follow" id="follow"></p>
+  </section>
+  <button class="big" id="next">New card</button>
+  <p class="count" id="count"></p>
+</div>
+<script>
+{
+const games = {
+  oneword: {
+    name: "One-word story",
+    how: "Go around the car. Each person adds ONE word to keep the story going. Start with this:",
+    label: "Your story starts…",
+    follow: "Next person, add one word!",
+    items: [
+      "Once upon a time, a pickle",
+      "The dragon opened the fridge and",
+      "Deep under the ocean, a mermaid found",
+      "On the first day of unicorn school,",
+      "The cat looked at the spaceship and",
+      "Grandma's secret closet was full of",
+      "Nobody knew the school bus could",
+      "A tiny wizard lived inside a",
+      "The magic sneakers made everyone",
+      "One morning, all the trees started",
+      "The pizza delivery robot got lost in",
+      "When the moon fell into the backyard,",
+      "The princess hated tiaras, so she",
+      "Behind the waterfall was a door marked",
+      "The bravest hamster in the world",
+      "At midnight, the stuffed animals",
+      "The giant sneezed, and suddenly",
+      "A penguin knocked on our car window and",
+      "The library book was glowing because",
+      "The ice cream truck only sold",
+      "Our car turned into a submarine and",
+      "The pirate's treasure map led to",
+      "A cloud followed the girl home and",
+      "The queen of the bugs declared that",
+      "The haunted castle had one rule:",
+      "Every time the frog croaked,",
+      "The talking backpack whispered,",
+      "On the planet Zorp, kids eat",
+      "The baby dinosaur hatched in the bathtub and",
+      "The fairy's wand was broken, so"
+    ]
+  },
+  fortunately: {
+    name: "Fortunately / Unfortunately",
+    how: "Read this out loud. Next person starts with “Unfortunately…” then the next with “Fortunately…” and keep flipping!",
+    label: "First line",
+    follow: "Next person: “Unfortunately…”",
+    items: [
+      "Fortunately, we found a dragon egg on the side of the road.",
+      "Fortunately, school was cancelled forever.",
+      "Fortunately, I learned how to fly this morning.",
+      "Fortunately, our dog started talking.",
+      "Fortunately, it started raining candy.",
+      "Fortunately, I found a magic wand in my cereal.",
+      "Fortunately, we won a trip to the moon.",
+      "Fortunately, the zoo let us keep a baby elephant.",
+      "Fortunately, I can turn invisible whenever I sneeze.",
+      "Fortunately, a mermaid invited us to her birthday party.",
+      "Fortunately, the car can drive underwater.",
+      "Fortunately, I found a treasure chest in the backyard.",
+      "Fortunately, my shoes can jump over houses.",
+      "Fortunately, a unicorn moved in next door.",
+      "Fortunately, I got to be the boss of the whole world for a day.",
+      "Fortunately, the ice cream shop gave us free ice cream for life.",
+      "Fortunately, my teddy bear came to life.",
+      "Fortunately, we discovered a secret door in the closet.",
+      "Fortunately, I shrank down to the size of an ant.",
+      "Fortunately, a pirate ship landed on our roof.",
+      "Fortunately, I can talk to cats now.",
+      "Fortunately, our house turned into a castle overnight.",
+      "Fortunately, a robot offered to do all my chores.",
+      "Fortunately, I found a slide that goes all the way to the beach.",
+      "Fortunately, a wizard granted me three wishes.",
+      "Fortunately, it snowed in Florida.",
+      "Fortunately, the dinosaurs came back and they're friendly.",
+      "Fortunately, I grew a tail.",
+      "Fortunately, we got a hot air balloon for the trip.",
+      "Fortunately, our car can fly."
+    ]
+  },
+  expert: {
+    name: "Interview the expert",
+    how: "One person is the expert. Everyone else asks them questions. The expert must answer like they know EVERYTHING.",
+    label: "Today's expert is…",
+    follow: "Everyone else: ask your questions!",
+    items: [
+      "The world's best cloud sorter",
+      "The Queen of the Sock Kingdom",
+      "A professional puddle jumper",
+      "A dragon dentist",
+      "The person who paints stripes on zebras",
+      "A unicorn hair stylist",
+      "The tooth fairy's boss",
+      "A chef who only cooks with bugs",
+      "The mayor of a city on the moon",
+      "A mermaid who teaches swimming lessons",
+      "A detective who solves cases of missing socks",
+      "The inventor of the rainbow",
+      "A ghost who is scared of people",
+      "A teacher at a school for monsters",
+      "The world's fastest snail",
+      "A pirate captain who gets seasick",
+      "The person who puts the bubbles in soda",
+      "A babysitter for baby dinosaurs",
+      "A scientist who studies why cats knock things over",
+      "A wizard who is bad at magic",
+      "The person who decides what dreams you have",
+      "A fairy who delivers mail",
+      "The judge of the world's biggest cookie contest",
+      "A princess who is also a race car driver",
+      "A dog who became a famous chef",
+      "The person who turns the stars on every night",
+      "A robot who just learned to feel feelings",
+      "The owner of a hotel for vacationing animals",
+      "A treasure hunter who only finds weird stuff",
+      "The world's grumpiest Easter Bunny helper"
+    ]
+  }
+};
+
+const $ = id => document.getElementById(id);
+const decks = {}, used = {};
+let current = "oneword";
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function draw(){
+  const g = games[current];
+  if(!decks[current] || !decks[current].length){decks[current]=shuffle(g.items);used[current]=0}
+  const text = decks[current].pop(); used[current]++;
+  $("label").textContent = g.label;
+  $("prompt").textContent = text;
+  $("follow").textContent = g.follow;
+  $("count").textContent = "Card " + used[current] + " of " + g.items.length;
+  const c=$("card"); c.classList.remove("flip"); void c.offsetWidth; c.classList.add("flip");
+}
+
+function select(key){
+  current = key;
+  $("tabs").querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected", b.dataset.k===key));
+  $("how").textContent = games[key].how;
+  try{history.replaceState(null, "", "#" + key)}catch(e){}
+  draw();
+}
+
+$("tabs").innerHTML = Object.entries(games).map(([k,g])=>
+  `<button role="tab" data-k="${k}" aria-selected="false">${g.name}</button>`).join("");
+$("tabs").addEventListener("click", e=>{const b=e.target.closest("button"); if(b) select(b.dataset.k)});
+$("next").addEventListener("click", draw);
+
+
+const start = (location.hash||"").slice(1);
+select(games[start] ? start : "oneword");
+}
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
