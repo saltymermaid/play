@@ -1,8 +1,8 @@
 // Offline support for this app only (scope is this folder).
 // Same-origin files: network first so updates show up, cache as the fallback.
 // Google Fonts: cache first, so the font still works with no signal.
-const CACHE = "jargarita-v1";
-const SHELL = ["./", "./data.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
+const CACHE = "jargarita-v2";
+const SHELL = ["./", "./data.js", "./steps.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

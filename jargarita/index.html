@@ -87,7 +87,10 @@ nav.tabs a+a{border-left:1px solid #2c4a3f}
 .box .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;border-top:1px solid var(--rule);padding-top:10px;font-size:14px}
 .box .two div div{font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--green)}
 .hint{font-size:13px;color:#5b6660;margin:0}
-.method{margin:0;font-size:15px}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:10px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:28px 1fr;gap:10px;font-size:15px}
+.steps li::before{content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--pine);color:var(--gold);font:600 14px/26px var(--serif);text-align:center}
+.steps-h{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin:4px 0 -4px}
 .swap{margin:0;font-size:14px;background:var(--green-soft);padding:10px 12px;border-radius:10px}
 .swap b{color:var(--green);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;margin-right:6px}
 .big{min-height:50px;border:0;border-radius:12px;background:var(--pine);color:var(--gold);font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
@@ -132,6 +135,7 @@ nav.tabs a+a{border-left:1px solid #2c4a3f}
 <div id="print" aria-hidden="true"></div>
 
 <script src="data.js"></script>
+<script src="steps.js"></script>
 <script>
 "use strict";
 const $ = s => document.querySelector(s);
@@ -154,7 +158,7 @@ const T = {
     sub: "December · tap a day", subBefore: "Starts December 1 · tap a day to peek", lang: "Language",
     today: "Today", shop: "Shopping list", deck: "How it works", allDoors: "All doors", prev: "Previous day", next: "Next day",
     month: d => "December " + d, weekday: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],
-    open: (d, r) => "Open box " + d, making: "Making", need: "You'll need", rim: "Rim", gar: "Garnish", swap: "Pantry swap",
+    open: (d, r) => "Open box " + d, making: "Making", how: "How to make it", need: "You'll need", rim: "Rim", gar: "Garnish", swap: "Pantry swap",
     same: "Germany drinks this tonight too", own: "Germany has its own drink tonight",
     add: "Add to shopping list", added: "On the shopping list", jamHint: "The mini jar holds about 2 tbsp. Top up from a regular jar of the same jam if you have one.",
     shopTitle: "Shopping list", shopEmpty: "Nothing here yet. Open a door and tap “Add to shopping list”, or add a whole week:",
@@ -166,7 +170,7 @@ const T = {
     sub: "Dezember · tippe auf einen Tag", subBefore: "Los geht's am 1. Dezember · zum Spicken antippen", lang: "Sprache",
     today: "Heute", shop: "Einkaufsliste", deck: "So geht's", allDoors: "Alle Türchen", prev: "Vorheriger Tag", next: "Nächster Tag",
     month: d => d + ". Dezember", weekday: ["So.","Mo.","Di.","Mi.","Do.","Fr.","Sa."],
-    open: (d, r) => r.door === "Extra" ? "Extra-Glas Kirsche" : "Türchen " + r.door + " öffnen", making: "Für", need: "Du brauchst", rim: "Rand", gar: "Deko", swap: "Vorrats-Variante",
+    open: (d, r) => r.door === "Extra" ? "Extra-Glas Kirsche" : "Türchen " + r.door + " öffnen", making: "Für", how: "Zubereitung", need: "Du brauchst", rim: "Rand", gar: "Deko", swap: "Vorrats-Variante",
     same: "Heute dasselbe wie in den USA", own: "Nur in Deutschland",
     add: "Auf die Einkaufsliste", added: "Steht auf der Einkaufsliste", jamHint: "Ein Mini-Glas hat etwa 2 EL. Notfalls mit einem normalen Glas derselben Sorte aufstocken.",
     shopTitle: "Einkaufsliste", shopEmpty: "Noch leer. Öffne ein Türchen und tippe „Auf die Einkaufsliste“ oder nimm gleich eine ganze Woche:",
@@ -298,7 +302,8 @@ function viewCard(r, day, joker) {
         <ul>${r.ing.map(([a, b]) => `<li><span class="a">${esc(scale(a, k, S.lang))}</span><span>${esc(b)}</span></li>`).join("")}</ul>
         <div class="two"><div><div>${tt.rim}</div>${esc(r.rim)}</div><div><div>${tt.gar}</div>${esc(r.gar)}</div></div></div>
       ${jamOver ? `<p class="hint">${tt.jamHint}</p>` : ""}
-      <p class="method">${esc(r.method)}</p>
+      <div class="steps-h">${tt.how}</div>
+      <ol class="steps">${(r.steps || [r.method]).map(s => `<li><span>${esc(s)}</span></li>`).join("")}</ol>
       <p class="swap"><b>${tt.swap}</b>${esc(r.swap)}</p>
       ${day ? `<button class="big ${listed ? "ghost" : ""}" type="button" data-toggle-shop="${day}">${listed ? ICON.check + tt.added : tt.add}</button>` : ""}
     </main>`;
@@ -363,23 +368,27 @@ function shopText() {
 }
 
 const DECK = {
-  en: `<h2>The base jargarita</h2>
-    <div class="box"><ul><li><span class="a">2 oz</span><span>tequila</span></li><li><span class="a">2 oz</span><span>margarita mix</span></li><li><span class="a">1 tbsp</span><span>jam</span></li><li><span class="a"></span><span>ice and one big jam jar with a lid</span></li></ul></div>
-    <ol><li>Open today's box and tap today's door here.</li><li>Spoon the jam into a big jam jar, loosen it in the tequila, then add the mix and ice.</li><li>Lid on, shake hard for 15 seconds, and drink it from the jar.</li></ol>
+  en: `<h2>What's a Jargarita?</h2>
+    <p>A margarita made with a different jam every night of December, served in a jam jar. You need two jars: one with a lid to shake in, and a big jam jar to drink from. Only have one? Shake in the jam jar and skip the rim.</p>
+    <h2>The base jargarita</h2>
+    <div class="box"><ul><li><span class="a">2 oz</span><span>tequila</span></li><li><span class="a">2 oz</span><span>margarita mix</span></li><li><span class="a">1 tbsp</span><span>jam</span></li><li><span class="a"></span><span>ice, a shaker jar with a lid, and a big jam jar</span></li></ul></div>
+    <ol class="steps"><li><span>Open today's box and tap today's door here.</span></li><li><span>Rim the big jam jar while it's empty: run a lime wedge around the outside of the lip and roll it through salt. Fill it with ice.</span></li><li><span>In the shaker jar, stir the jam into the tequila until it loosens. Add the mix and a handful of ice, lid on, and shake hard for 15 seconds.</span></li><li><span>Strain it into the big jam jar over the fresh ice, add the garnish, and drink it from the jar.</span></li></ol>
     <p class="swap"><b>Tequila key</b>Blanco for bright, citrus, berry and tropical jars. Reposado for honey, fig, orchard and spice. The three dessert spreads skip the margarita mix and become caramel and chocolate drinks.</p>
     <h2>Level 1 · The Pantry Kit</h2><p>Get these and every card works, using its Pantry swap.</p>
-    <ul class="kit"><li>Blanco tequila, 1.75 L</li><li>Margarita mix, about 30 oz</li><li>Limes, a bag</li><li>Salt</li><li>Sugar</li><li>Tajín</li><li>Club soda or ginger beer</li><li>Milk</li></ul>
+    <ul class="kit"><li>A shaker jar with a lid</li><li>A big jam jar</li><li>Blanco tequila, 1.75 L</li><li>Margarita mix, about 30 oz</li><li>Limes, a bag</li><li>Salt</li><li>Sugar</li><li>Tajín</li><li>Club soda or ginger beer</li><li>Milk</li></ul>
     <h2>Level 2 · Bar cart</h2><p>All optional. In parentheses: the December days you need it.</p>
     <ul class="plain"><li>Reposado tequila, 750 ml (1, 2, 4, 19, 22–24)</li><li>Grand Marnier, mini (11, 18)</li><li>Coffee liqueur, mini (23, 24)</li><li>Mezcal, mini (10)</li><li>Prosecco, mini bottle (15)</li><li>Orange bitters (4)</li><li>Grapefruit soda, 1 can (5)</li><li>Pineapple juice, small can (13)</li><li>Apple cider (1)</li><li>Chamomile tea (14)</li><li>Espresso or cold brew (23)</li><li>Half-and-half (24)</li><li>Whipped cream (22)</li></ul>
     <h2>Level 2 · Kitchen</h2>
     <ul class="plain"><li>Lemon (8), orange (4, 11), mandarin (18), grapefruit (5)</li><li>Apple (1), mango (9), peach (20)</li><li>Jalapeño (12), fresh ginger (20)</li><li>Strawberries (15–17), raspberries (14, 24), blueberries (21)</li><li>Mint (13, 21), basil (6), rosemary (19)</li><li>Dried apricots (3)</li><li>Flaky salt (23), smoked salt (10), brown sugar (2), chamoy (9)</li><li>Cinnamon (1, 22), nutmeg (2), cardamom (4), black peppercorns (12)</li><li>Cocoa powder (24), coffee beans (23)</li><li>Blender (16)</li></ul>`,
-  de: `<h2>Die Basis-Jargarita</h2>
-    <div class="box"><ul><li><span class="a">6 cl</span><span>Tequila</span></li><li><span class="a">6 cl</span><span>Margarita-Mix</span></li><li><span class="a">1 EL</span><span>Konfitüre</span></li><li><span class="a"></span><span>Eis und ein großes Marmeladenglas mit Deckel</span></li></ul></div>
-    <ol><li>Hier das heutige Türchen antippen. Oben steht, welches Türchen im Kalender dran ist.</li><li>Konfitüre ins große Glas löffeln, im Tequila lösen, dann Mix und Eis dazu.</li><li>Deckel drauf, 15 Sekunden kräftig schütteln und direkt aus dem Glas trinken.</li></ol>
+  de: `<h2>Was ist eine Jargarita?</h2>
+    <p>Eine Margarita mit jedem Dezemberabend einer anderen Konfitüre, serviert im Marmeladenglas. Ihr braucht zwei Gläser: eins mit Deckel zum Schütteln und ein großes Marmeladenglas zum Trinken. Nur ein Glas da? Dann im Marmeladenglas schütteln und den Rand weglassen.</p>
+    <h2>Die Basis-Jargarita</h2>
+    <div class="box"><ul><li><span class="a">6 cl</span><span>Tequila</span></li><li><span class="a">6 cl</span><span>Margarita-Mix</span></li><li><span class="a">1 EL</span><span>Konfitüre</span></li><li><span class="a"></span><span>Eis, ein Schüttelglas mit Deckel und ein großes Marmeladenglas</span></li></ul></div>
+    <ol class="steps"><li><span>Hier das heutige Türchen antippen. Oben steht, welches Türchen im Kalender dran ist.</span></li><li><span>Das große Marmeladenglas leer vorbereiten: eine Limettenspalte außen um den Rand ziehen und durch Salz rollen. Mit Eis füllen.</span></li><li><span>Im Schüttelglas die Konfitüre im Tequila verrühren, bis sie sich löst. Mix und eine Handvoll Eis dazu, Deckel drauf und 15 Sekunden kräftig schütteln.</span></li><li><span>Über das frische Eis ins große Glas abseihen, dekorieren und direkt aus dem Glas trinken.</span></li></ol>
     <p class="swap"><b>Hausgemachter Mix</b>Kein Margarita-Mix im Laden? Pro Drink: 3 cl Limettensaft, 2 cl Triple Sec und 1 cl Zuckersirup.</p>
     <p class="swap"><b>Die Reihenfolge</b>Die Türchen springen, damit ihr an 17 Abenden dasselbe trinkt wie die USA. Am 14. bleibt das Türchen zu: dann kommt das Extra-Glas Kirschkonfitüre dran. Die drei Kirsch-Joker ersetzen jeden Haselnuss-Abend, den ihr lieber auslasst.</p>
     <h2>Stufe 1 · Die Vorratskiste</h2><p>Mit diesen Sachen klappt jede Karte, mit der Vorrats-Variante.</p>
-    <ul class="kit"><li>Blanco-Tequila, 2 × 0,7 l</li><li>Wodka, 0,7 l</li><li>Margarita-Mix, ca. 1 l</li><li>Limetten, ein Netz</li><li>Salz</li><li>Zucker</li><li>Tajín oder Chili-Limetten-Salz</li><li>Sprudelwasser oder Ginger Beer</li><li>Milch</li><li>Kirschkonfitüre, 1 großes Glas</li></ul>
+    <ul class="kit"><li>Ein Schüttelglas mit Deckel</li><li>Ein großes Marmeladenglas</li><li>Blanco-Tequila, 2 × 0,7 l</li><li>Wodka, 0,7 l</li><li>Margarita-Mix, ca. 1 l</li><li>Limetten, ein Netz</li><li>Salz</li><li>Zucker</li><li>Tajín oder Chili-Limetten-Salz</li><li>Sprudelwasser oder Ginger Beer</li><li>Milch</li><li>Kirschkonfitüre, 1 großes Glas</li></ul>
     <h2>Stufe 2 · Barwagen</h2><p>Alles optional. In Klammern: an welchem Dezembertag.</p>
     <ul class="plain"><li>Reposado-Tequila, 0,7 l (1., 4., 19., 22.–24.)</li><li>Mezcal, klein (10.)</li><li>Kaffeelikör (6., 23., 24.)</li><li>Orangenlikör (18.)</li><li>Williams-Christ-Birnenbrand, klein (4.)</li><li>Kirschwasser, klein (12.)</li><li>Eierlikör (16.)</li><li>Sekt (14., 15.)</li><li>Trockener Riesling (11.)</li><li>Trockener Rotwein (2.)</li><li>Grapefruit-Limo (5.)</li><li>Ananassaft (13.)</li><li>Naturtrüber Apfelsaft (1.)</li><li>Ginger Beer (3.)</li><li>Espresso oder Cold Brew (23.)</li><li>Sahne (6., 12.), Kaffeesahne (24.)</li><li>Schwarzer Tee (nur Joker)</li></ul>
     <h2>Stufe 2 · Küche</h2>
@@ -396,7 +405,7 @@ function printCards() {
     return `<section class="pc"><div class="jar">${esc(head)}</div><h1>${esc(r.name)}</h1>
       <div><b>${tt.need}</b><ul>${r.ing.map(([a, b]) => `<li><span>${esc(a)}</span><span>${esc(b)}</span></li>`).join("")}</ul></div>
       <div><b>${tt.rim}:</b> ${esc(r.rim)} · <b>${tt.gar}:</b> ${esc(r.gar)}</div>
-      <p style="margin:0">${esc(r.method)}</p><p class="swap"><b>${tt.swap}</b>${esc(r.swap)}</p>
+      <ol style="margin:0;padding-left:1.2em">${(r.steps || [r.method]).map(s => `<li>${esc(s)}</li>`).join("")}</ol><p class="swap"><b>${tt.swap}</b>${esc(r.swap)}</p>
       <div class="foot"><span>Jargarita Advent · 2026${de ? " · Deutschland" : ""}</span><span>${r.day ? (de ? r.day + ". Dezember" : "Day " + r.day) : "Joker"}</span></div></section>`;
   }).join("");
   window.print();
