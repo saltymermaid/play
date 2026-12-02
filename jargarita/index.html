@@ -92,6 +92,8 @@ nav.tabs a+a{border-left:1px solid #2c4a3f}
 .steps li::before{content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--pine);color:var(--gold);font:600 14px/26px var(--serif);text-align:center}
 .steps-h{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin:4px 0 -4px}
 .swap{margin:0;font-size:14px;background:var(--green-soft);padding:10px 12px;border-radius:10px}
+.swap.sweet{background:var(--plum-soft)}
+.swap.sweet b{color:var(--plum)}
 .swap b{color:var(--green);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;margin-right:6px}
 .big{min-height:50px;border:0;border-radius:12px;background:var(--pine);color:var(--gold);font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
 .big.ghost{background:transparent;color:var(--pine);border:1.5px solid var(--pine)}
@@ -158,7 +160,7 @@ const T = {
     sub: "December · tap a day", subBefore: "Starts December 1 · tap a day to peek", lang: "Language",
     today: "Today", shop: "Shopping list", deck: "How it works", allDoors: "All doors", prev: "Previous day", next: "Next day",
     month: d => "December " + d, weekday: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],
-    open: (d, r) => "Open box " + d, making: "Making", how: "How to make it", need: "You'll need", rim: "Rim", gar: "Garnish", swap: "Pantry swap",
+    open: (d, r) => "Open box " + d, making: "Making", how: "How to make it", sweet: "Sweeter", need: "You'll need", rim: "Rim", gar: "Garnish", swap: "Pantry swap",
     same: "Germany drinks this tonight too", own: "Germany has its own drink tonight",
     add: "Add to shopping list", added: "On the shopping list", jamHint: "The mini jar holds about 2 tbsp. Top up from a regular jar of the same jam if you have one.",
     shopTitle: "Shopping list", shopEmpty: "Nothing here yet. Open a door and tap “Add to shopping list”, or add a whole week:",
@@ -170,7 +172,7 @@ const T = {
     sub: "Dezember · tippe auf einen Tag", subBefore: "Los geht's am 1. Dezember · zum Spicken antippen", lang: "Sprache",
     today: "Heute", shop: "Einkaufsliste", deck: "So geht's", allDoors: "Alle Türchen", prev: "Vorheriger Tag", next: "Nächster Tag",
     month: d => d + ". Dezember", weekday: ["So.","Mo.","Di.","Mi.","Do.","Fr.","Sa."],
-    open: (d, r) => r.door === "Extra" ? "Extra-Glas Kirsche" : "Türchen " + r.door + " öffnen", making: "Für", how: "Zubereitung", need: "Du brauchst", rim: "Rand", gar: "Deko", swap: "Vorrats-Variante",
+    open: (d, r) => r.door === "Extra" ? "Extra-Glas Kirsche" : "Türchen " + r.door + " öffnen", making: "Für", how: "Zubereitung", sweet: "Süßer", need: "Du brauchst", rim: "Rand", gar: "Deko", swap: "Vorrats-Variante",
     same: "Heute dasselbe wie in den USA", own: "Nur in Deutschland",
     add: "Auf die Einkaufsliste", added: "Steht auf der Einkaufsliste", jamHint: "Ein Mini-Glas hat etwa 2 EL. Notfalls mit einem normalen Glas derselben Sorte aufstocken.",
     shopTitle: "Einkaufsliste", shopEmpty: "Noch leer. Öffne ein Türchen und tippe „Auf die Einkaufsliste“ oder nimm gleich eine ganze Woche:",
@@ -209,6 +211,27 @@ function scale(amt, k, lang) {
   if (lang === "en" && unit === "pinch") unit = "pinches";
   if (lang === "en" && unit === "cup" && p.n * k > 1) unit = "cups";
   return (num + " " + unit).trim();
+}
+
+/* ---------- sweeter: trade some margarita mix for a fruit juice that matches the jam ---------- */
+const JUICE = {
+  en: { "Citrus": "orange juice", "Tropical": "pineapple juice or mango nectar", "Berry": "cranberry juice cocktail (the sweetened kind) or white grape juice",
+        "Stone fruit": "peach or apricot nectar", "Orchard": "apple cider or apple juice" },
+  de: { "Zitrus": "Orangensaft", "Tropisch": "Ananassaft oder Mangonektar", "Beeren": "Cranberrysaft (den gesüßten) oder hellen Traubensaft",
+        "Steinobst": "Pfirsich- oder Aprikosennektar", "Obstgarten": "Apfelsaft", "Weinberg": "hellen Traubensaft", "Kirsche": "Kirschsaft" }
+};
+function sweeter(r, k, lang) {
+  const group = lang === "de" ? r.tag.split(" · ")[0] : r.group;
+  const juice = JUICE[lang][group];
+  const mix = r.ing.find(([, b]) => /margarita/i.test(b));
+  const p = mix && parseAmt(mix[0]);
+  if (!juice || !p) return null;
+  const full = lang === "de" ? 3 : 1;                       // 3 cl ≈ 1 oz
+  const n = (p.n >= full * 1.5 ? full : p.n / 2) * k;       // keep at least half the mix
+  const amt = (fmtNum(n, p.unit, lang) + " " + p.unit).trim();
+  return lang === "de"
+    ? `${amt} Margarita-Mix durch ${amt} ${juice} ersetzen.`
+    : `Swap ${amt} of the margarita mix for ${amt} of ${juice}.`;
 }
 
 /* ---------- state ---------- */
@@ -305,6 +328,7 @@ function viewCard(r, day, joker) {
       <div class="steps-h">${tt.how}</div>
       <ol class="steps">${(r.steps || [r.method]).map(s => `<li><span>${esc(s)}</span></li>`).join("")}</ol>
       <p class="swap"><b>${tt.swap}</b>${esc(r.swap)}</p>
+      ${(s => s ? `<p class="swap sweet"><b>${tt.sweet}</b>${esc(s)}</p>` : "")(sweeter(r, k, S.lang))}
       ${day ? `<button class="big ${listed ? "ghost" : ""}" type="button" data-toggle-shop="${day}">${listed ? ICON.check + tt.added : tt.add}</button>` : ""}
     </main>`;
 }
