@@ -160,7 +160,7 @@ const T = {
     sub: "December · tap a day", subBefore: "Starts December 1 · tap a day to peek", lang: "Language",
     today: "Today", shop: "Shopping list", deck: "How it works", allDoors: "All doors", prev: "Previous day", next: "Next day",
     month: d => "December " + d, weekday: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],
-    open: (d, r) => "Open box " + d, making: "Making", how: "How to make it", sweet: "Sweeter", need: "You'll need", rim: "Rim", gar: "Garnish", swap: "Pantry swap",
+    open: (d, r) => "Open box " + r.door, making: "Making", how: "How to make it", sweet: "Sweeter", need: "You'll need", rim: "Rim", gar: "Garnish", swap: "Pantry swap",
     same: "Germany drinks this tonight too", own: "Germany has its own drink tonight",
     add: "Add to shopping list", added: "On the shopping list", jamHint: "The mini jar holds about 2 tbsp. Top up from a regular jar of the same jam if you have one.",
     shopTitle: "Shopping list", shopEmpty: "Nothing here yet. Open a door and tap “Add to shopping list”, or add a whole week:",
@@ -282,8 +282,8 @@ function viewDoors() {
   const doors = JAR.us.map((_, i) => {
     const d = i + 1, r = recipe(d, S.lang);
     const cls = today && d === today ? "today" : today && d < today ? "past" : "";
-    const sub = de ? (r.door === "Extra" ? "Extra" : "Tür " + r.door) : (cls === "today" ? tt.today : "");
-    const label = de ? `${d}. Dezember, ${sub}` : `December ${d}${cls === "today" ? ", today" : ""}`;
+    const sub = de ? (r.door === "Extra" ? "Extra" : "Tür " + r.door) : "Box " + r.door;
+    const label = de ? `${d}. Dezember, ${sub}` : `December ${d}, ${sub}${cls === "today" ? ", today" : ""}`;
     return `<a class="door ${cls} ${S.shop[d] ? "listed" : ""}" href="#/day/${d}" aria-label="${esc(label)}"><b>${d}</b><span>${esc(sub)}</span></a>`;
   }).join("");
   const jokers = de ? `<section class="jokers" aria-label="${tt.jokers}"><h2>${tt.jokers}</h2><div>${
@@ -396,7 +396,7 @@ const DECK = {
     <p>A margarita made with a different jam every night of December, served in a jam jar. You need two jars: one with a lid to shake in, and a big jam jar to drink from. Only have one? Shake in the jam jar and skip the rim.</p>
     <h2>The base jargarita</h2>
     <div class="box"><ul><li><span class="a">2 oz</span><span>tequila</span></li><li><span class="a">2 oz</span><span>margarita mix</span></li><li><span class="a">1 tbsp</span><span>jam</span></li><li><span class="a"></span><span>ice, a shaker jar with a lid, and a big jam jar</span></li></ul></div>
-    <ol class="steps"><li><span>Open today's box and tap today's door here.</span></li><li><span>Rim the big jam jar while it's empty: run a lime wedge around the outside of the lip and roll it through salt. Fill it with ice.</span></li><li><span>In the shaker jar, stir the jam into the tequila until it loosens. Add the mix and a handful of ice, lid on, and shake hard for 15 seconds.</span></li><li><span>Strain it into the big jam jar over the fresh ice, add the garnish, and drink it from the jar.</span></li></ol>
+    <ol class="steps"><li><span>Tap today's date here. The card tells you which box to open: they don't go in date order.</span></li><li><span>Rim the big jam jar while it's empty: run a lime wedge around the outside of the lip and roll it through salt. Fill it with ice.</span></li><li><span>In the shaker jar, stir the jam into the tequila until it loosens. Add the mix and a handful of ice, lid on, and shake hard for 15 seconds.</span></li><li><span>Strain it into the big jam jar over the fresh ice, add the garnish, and drink it from the jar.</span></li></ol>
     <p class="swap"><b>Tequila key</b>Blanco for bright, citrus, berry and tropical jars. Reposado for honey, fig, orchard and spice. The three dessert spreads skip the margarita mix and become caramel and chocolate drinks.</p>
     <h2>Level 1 · The Pantry Kit</h2><p>Get these and every card works, using its Pantry swap.</p>
     <ul class="kit"><li>A shaker jar with a lid</li><li>A big jam jar</li><li>Blanco tequila, 1.75 L</li><li>Margarita mix, about 30 oz</li><li>Limes, a bag</li><li>Salt</li><li>Sugar</li><li>Tajín</li><li>Club soda or ginger beer</li><li>Milk</li></ul>
@@ -425,7 +425,7 @@ function viewDeck() {
 function printCards() {
   const tt = t(), de = S.lang === "de", list = (de ? [...JAR.de, ...JAR.jokers] : JAR.us);
   $("#print").innerHTML = list.map((r, i) => {
-    const head = r.day ? (de ? (r.door === "Extra" ? "Extra-Glas" : "Tür " + r.door) + " · " + r.jar : "Day " + r.day + " · " + r.jar) : "Joker · " + r.jar;
+    const head = r.day ? (de ? (r.door === "Extra" ? "Extra-Glas" : "Tür " + r.door) + " · " + r.jar : "Day " + r.day + " · Box " + r.door + " · " + r.jar) : "Joker · " + r.jar;
     return `<section class="pc"><div class="jar">${esc(head)}</div><h1>${esc(r.name)}</h1>
       <div><b>${tt.need}</b><ul>${r.ing.map(([a, b]) => `<li><span>${esc(a)}</span><span>${esc(b)}</span></li>`).join("")}</ul></div>
       <div><b>${tt.rim}:</b> ${esc(r.rim)} · <b>${tt.gar}:</b> ${esc(r.gar)}</div>
