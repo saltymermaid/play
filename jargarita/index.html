@@ -161,7 +161,7 @@ const T = {
     today: "Today", shop: "Shopping list", deck: "How it works", allDoors: "All doors", prev: "Previous day", next: "Next day",
     month: d => "December " + d, weekday: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],
     open: (d, r) => "Open box " + d, making: "Making", how: "How to make it", sweet: "Sweeter", need: "You'll need", rim: "Rim", gar: "Garnish", swap: "Pantry swap",
-    same: "Germany drinks this tonight too", own: "Germany has its own drink tonight", other: d => "Germany has this one on December " + d,
+    same: "Germany drinks this tonight too", own: "Germany has its own drink tonight",
     add: "Add to shopping list", added: "On the shopping list", jamHint: "The mini jar holds about 2 tbsp. Top up from a regular jar of the same jam if you have one.",
     shopTitle: "Shopping list", shopEmpty: "Nothing here yet. Open a door and tap “Add to shopping list”, or add a whole week:",
     shopFor: "For these days", tapRemove: "tap a day to remove it", week: "Add next 7 days", all: "Add all 24", clear: "Clear list",
@@ -173,7 +173,7 @@ const T = {
     today: "Heute", shop: "Einkaufsliste", deck: "So geht's", allDoors: "Alle Türchen", prev: "Vorheriger Tag", next: "Nächster Tag",
     month: d => d + ". Dezember", weekday: ["So.","Mo.","Di.","Mi.","Do.","Fr.","Sa."],
     open: (d, r) => r.door === "Extra" ? "Extra-Glas Kirsche" : "Türchen " + r.door + " öffnen", making: "Für", how: "Zubereitung", sweet: "Süßer", need: "Du brauchst", rim: "Rand", gar: "Deko", swap: "Vorrats-Variante",
-    same: "Heute dasselbe wie in den USA", own: "Nur in Deutschland", other: d => "In den USA am " + d + ". Dezember",
+    same: "Heute dasselbe wie in den USA", own: "Nur in Deutschland",
     add: "Auf die Einkaufsliste", added: "Steht auf der Einkaufsliste", jamHint: "Ein Mini-Glas hat etwa 2 EL. Notfalls mit einem normalen Glas derselben Sorte aufstocken.",
     shopTitle: "Einkaufsliste", shopEmpty: "Noch leer. Öffne ein Türchen und tippe „Auf die Einkaufsliste“ oder nimm gleich eine ganze Woche:",
     shopFor: "Für diese Tage", tapRemove: "zum Entfernen antippen", week: "Nächste 7 Tage", all: "Alle 24", clear: "Liste leeren",
@@ -297,14 +297,6 @@ function viewDoors() {
       <a href="#/deck">${ICON.deck}${tt.deck}</a></nav>`;
 }
 
-// Germany shares 17 drinks with the US, but its doors run in a different order.
-// A shared DE recipe carries usName; match on it to say when the other country has it.
-function pairNote(day, de, tt) {
-  const us = JAR.us[day - 1], d = JAR.de[day - 1];
-  if (d.usName === us.name) return tt.same;
-  const other = de ? (d.usName && JAR.us.find(x => x.name === d.usName)) : JAR.de.find(x => x.usName === us.name);
-  return other ? tt.other(other.day) : tt.own;
-}
 function viewCard(r, day, joker) {
   const tt = t(), de = S.lang === "de", k = S.mult;
   const date = day ? new Date(2026, 11, day) : null;
@@ -315,7 +307,7 @@ function viewCard(r, day, joker) {
       <button class="round" type="button" data-go="${day - 1}" aria-label="${tt.prev}" ${day === 1 ? "disabled" : ""}>${ICON.left}</button>
       <button class="round" type="button" data-go="${day + 1}" aria-label="${tt.next}" ${day === 24 ? "disabled" : ""}>${ICON.right}</button></div>` : "";
   const tag = de ? r.tag : `${r.group} · ${r.spirit}`;
-  const pair = day ? pairNote(day, de, tt) : "";
+  const pair = day ? (de ? (r.same ? tt.same : tt.own) : (JAR.de[day - 1].same ? tt.same : tt.own)) : "";
   const jam = r.ing.find(([, b]) => /konfitüre|aufstrich|\bjam\b|spread/i.test(b));
   const jamOver = jam && parseAmt(jam[0]) && parseAmt(jam[0]).n * k > 2;
   const listed = day && S.shop[day];
@@ -409,16 +401,16 @@ const DECK = {
     <h2>Level 1 · The Pantry Kit</h2><p>Get these and every card works, using its Pantry swap.</p>
     <ul class="kit"><li>A shaker jar with a lid</li><li>A big jam jar</li><li>Blanco tequila, 1.75 L</li><li>Margarita mix, about 30 oz</li><li>Limes, a bag</li><li>Salt</li><li>Sugar</li><li>Tajín</li><li>Club soda or ginger beer</li><li>Milk</li></ul>
     <h2>Level 2 · Bar cart</h2><p>All optional. In parentheses: the December days you need it.</p>
-    <ul class="plain"><li>Reposado tequila, 750 ml (1, 2, 6, 10, 13, 17, 20)</li><li>Grand Marnier, mini (12, 21)</li><li>Coffee liqueur, mini (10, 20)</li><li>Mezcal, mini (7)</li><li>Prosecco, mini bottle (23)</li><li>Orange bitters (17)</li><li>Grapefruit soda, 1 can (18)</li><li>Pineapple juice, small can (8)</li><li>Apple cider (1)</li><li>Chamomile tea (9)</li><li>Espresso or cold brew (20)</li><li>Half-and-half (10)</li><li>Whipped cream (6)</li></ul>
+    <ul class="plain"><li>Reposado tequila, 750 ml (1, 2, 4, 19, 22–24)</li><li>Grand Marnier, mini (11, 18)</li><li>Coffee liqueur, mini (23, 24)</li><li>Mezcal, mini (10)</li><li>Prosecco, mini bottle (15)</li><li>Orange bitters (4)</li><li>Grapefruit soda, 1 can (5)</li><li>Pineapple juice, small can (13)</li><li>Apple cider (1)</li><li>Chamomile tea (14)</li><li>Espresso or cold brew (23)</li><li>Half-and-half (24)</li><li>Whipped cream (22)</li></ul>
     <h2>Level 2 · Kitchen</h2>
-    <ul class="plain"><li>Lemon (4), orange (17, 21), mandarin (12), grapefruit (18)</li><li>Apple (1), mango (5), peach (14)</li><li>Jalapeño (22), fresh ginger (14)</li><li>Strawberries (11, 23, 24), raspberries (9, 10), blueberries (15)</li><li>Mint (8, 15), basil (3), rosemary (13)</li><li>Dried apricots (16)</li><li>Flaky salt (20), smoked salt (7), brown sugar (2), chamoy (5)</li><li>Cinnamon (1, 6), nutmeg (2), cardamom (17), black peppercorns (22)</li><li>Cocoa powder (10), coffee beans (20)</li><li>Blender (24)</li></ul>`,
+    <ul class="plain"><li>Lemon (8), orange (4, 11), mandarin (18), grapefruit (5)</li><li>Apple (1), mango (9), peach (20)</li><li>Jalapeño (12), fresh ginger (20)</li><li>Strawberries (15–17), raspberries (14, 24), blueberries (21)</li><li>Mint (13, 21), basil (6), rosemary (19)</li><li>Dried apricots (3)</li><li>Flaky salt (23), smoked salt (10), brown sugar (2), chamoy (9)</li><li>Cinnamon (1, 22), nutmeg (2), cardamom (4), black peppercorns (12)</li><li>Cocoa powder (24), coffee beans (23)</li><li>Blender (16)</li></ul>`,
   de: `<h2>Was ist eine Jargarita?</h2>
     <p>Eine Margarita mit jedem Dezemberabend einer anderen Konfitüre, serviert im Marmeladenglas. Ihr braucht zwei Gläser: eins mit Deckel zum Schütteln und ein großes Marmeladenglas zum Trinken. Nur ein Glas da? Dann im Marmeladenglas schütteln und den Rand weglassen.</p>
     <h2>Die Basis-Jargarita</h2>
     <div class="box"><ul><li><span class="a">6 cl</span><span>Tequila</span></li><li><span class="a">6 cl</span><span>Margarita-Mix</span></li><li><span class="a">1 EL</span><span>Konfitüre</span></li><li><span class="a"></span><span>Eis, ein Schüttelglas mit Deckel und ein großes Marmeladenglas</span></li></ul></div>
     <ol class="steps"><li><span>Hier das heutige Türchen antippen. Oben steht, welches Türchen im Kalender dran ist.</span></li><li><span>Das große Marmeladenglas leer vorbereiten: eine Limettenspalte außen um den Rand ziehen und durch Salz rollen. Mit Eis füllen.</span></li><li><span>Im Schüttelglas die Konfitüre im Tequila verrühren, bis sie sich löst. Mix und eine Handvoll Eis dazu, Deckel drauf und 15 Sekunden kräftig schütteln.</span></li><li><span>Über das frische Eis ins große Glas abseihen, dekorieren und direkt aus dem Glas trinken.</span></li></ol>
     <p class="swap"><b>Hausgemachter Mix</b>Kein Margarita-Mix im Laden? Pro Drink: 3 cl Limettensaft, 2 cl Triple Sec und 1 cl Zuckersirup.</p>
-    <p class="swap"><b>Die Reihenfolge</b>Die Türchen springen. 17 Drinks gibt es auch in den USA, nur an anderen Tagen: das steht auf jeder Karte. Am 14. bleibt das Türchen zu: dann kommt das Extra-Glas Kirschkonfitüre dran. Die drei Kirsch-Joker ersetzen jeden Haselnuss-Abend, den ihr lieber auslasst.</p>
+    <p class="swap"><b>Die Reihenfolge</b>Die Türchen springen, damit ihr an 17 Abenden dasselbe trinkt wie die USA. Am 14. bleibt das Türchen zu: dann kommt das Extra-Glas Kirschkonfitüre dran. Die drei Kirsch-Joker ersetzen jeden Haselnuss-Abend, den ihr lieber auslasst.</p>
     <h2>Stufe 1 · Die Vorratskiste</h2><p>Mit diesen Sachen klappt jede Karte, mit der Vorrats-Variante.</p>
     <ul class="kit"><li>Ein Schüttelglas mit Deckel</li><li>Ein großes Marmeladenglas</li><li>Blanco-Tequila, 2 × 0,7 l</li><li>Wodka, 0,7 l</li><li>Margarita-Mix, ca. 1 l</li><li>Limetten, ein Netz</li><li>Salz</li><li>Zucker</li><li>Tajín oder Chili-Limetten-Salz</li><li>Sprudelwasser oder Ginger Beer</li><li>Milch</li><li>Kirschkonfitüre, 1 großes Glas</li></ul>
     <h2>Stufe 2 · Barwagen</h2><p>Alles optional. In Klammern: an welchem Dezembertag.</p>
