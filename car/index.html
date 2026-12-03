@@ -69,6 +69,7 @@ box-shadow:0 8px 0 rgba(18,60,71,.25);position:relative;overflow:hidden}
   <button class="big" id="next">New card</button>
   <p class="count" id="count"></p>
 </div>
+<script src="cards.js"></script>
 <script>
 {
 const games = {
@@ -77,114 +78,21 @@ const games = {
     how: "Go around the car. Each person adds ONE word to keep the story going. Start with this:",
     label: "Your story starts…",
     follow: "Next person, add one word!",
-    items: [
-      "Once upon a time, a pickle",
-      "The dragon opened the fridge and",
-      "Deep under the ocean, a mermaid found",
-      "On the first day of unicorn school,",
-      "The cat looked at the spaceship and",
-      "Grandma's secret closet was full of",
-      "Nobody knew the school bus could",
-      "A tiny wizard lived inside a",
-      "The magic sneakers made everyone",
-      "One morning, all the trees started",
-      "The pizza delivery robot got lost in",
-      "When the moon fell into the backyard,",
-      "The princess hated tiaras, so she",
-      "Behind the waterfall was a door marked",
-      "The bravest hamster in the world",
-      "At midnight, the stuffed animals",
-      "The giant sneezed, and suddenly",
-      "A penguin knocked on our car window and",
-      "The library book was glowing because",
-      "The ice cream truck only sold",
-      "Our car turned into a submarine and",
-      "The pirate's treasure map led to",
-      "A cloud followed the girl home and",
-      "The queen of the bugs declared that",
-      "The haunted castle had one rule:",
-      "Every time the frog croaked,",
-      "The talking backpack whispered,",
-      "On the planet Zorp, kids eat",
-      "The baby dinosaur hatched in the bathtub and",
-      "The fairy's wand was broken, so"
-    ]
+    items: CARDS.oneword
   },
   fortunately: {
     name: "Fortunately / Unfortunately",
     how: "Read this out loud. Next person starts with “Unfortunately…” then the next with “Fortunately…” and keep flipping!",
     label: "First line",
     follow: "Next person: “Unfortunately…”",
-    items: [
-      "Fortunately, we found a dragon egg on the side of the road.",
-      "Fortunately, school was cancelled forever.",
-      "Fortunately, I learned how to fly this morning.",
-      "Fortunately, our dog started talking.",
-      "Fortunately, it started raining candy.",
-      "Fortunately, I found a magic wand in my cereal.",
-      "Fortunately, we won a trip to the moon.",
-      "Fortunately, the zoo let us keep a baby elephant.",
-      "Fortunately, I can turn invisible whenever I sneeze.",
-      "Fortunately, a mermaid invited us to her birthday party.",
-      "Fortunately, the car can drive underwater.",
-      "Fortunately, I found a treasure chest in the backyard.",
-      "Fortunately, my shoes can jump over houses.",
-      "Fortunately, a unicorn moved in next door.",
-      "Fortunately, I got to be the boss of the whole world for a day.",
-      "Fortunately, the ice cream shop gave us free ice cream for life.",
-      "Fortunately, my teddy bear came to life.",
-      "Fortunately, we discovered a secret door in the closet.",
-      "Fortunately, I shrank down to the size of an ant.",
-      "Fortunately, a pirate ship landed on our roof.",
-      "Fortunately, I can talk to cats now.",
-      "Fortunately, our house turned into a castle overnight.",
-      "Fortunately, a robot offered to do all my chores.",
-      "Fortunately, I found a slide that goes all the way to the beach.",
-      "Fortunately, a wizard granted me three wishes.",
-      "Fortunately, it snowed in Florida.",
-      "Fortunately, the dinosaurs came back and they're friendly.",
-      "Fortunately, I grew a tail.",
-      "Fortunately, we got a hot air balloon for the trip.",
-      "Fortunately, our car can fly."
-    ]
+    items: CARDS.fortunately
   },
   expert: {
     name: "Interview the expert",
     how: "One person is the expert. Everyone else asks them questions. The expert must answer like they know EVERYTHING.",
     label: "Today's expert is…",
     follow: "Everyone else: ask your questions!",
-    items: [
-      "The world's best cloud sorter",
-      "The Queen of the Sock Kingdom",
-      "A professional puddle jumper",
-      "A dragon dentist",
-      "The person who paints stripes on zebras",
-      "A unicorn hair stylist",
-      "The tooth fairy's boss",
-      "A chef who only cooks with bugs",
-      "The mayor of a city on the moon",
-      "A mermaid who teaches swimming lessons",
-      "A detective who solves cases of missing socks",
-      "The inventor of the rainbow",
-      "A ghost who is scared of people",
-      "A teacher at a school for monsters",
-      "The world's fastest snail",
-      "A pirate captain who gets seasick",
-      "The person who puts the bubbles in soda",
-      "A babysitter for baby dinosaurs",
-      "A scientist who studies why cats knock things over",
-      "A wizard who is bad at magic",
-      "The person who decides what dreams you have",
-      "A fairy who delivers mail",
-      "The judge of the world's biggest cookie contest",
-      "A princess who is also a race car driver",
-      "A dog who became a famous chef",
-      "The person who turns the stars on every night",
-      "A robot who just learned to feel feelings",
-      "The owner of a hotel for vacationing animals",
-      "A treasure hunter who only finds weird stuff",
-      "The world's grumpiest Easter Bunny helper"
-    ]
+    items: CARDS.expert
   }
 };
 
