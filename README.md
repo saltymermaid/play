@@ -42,3 +42,7 @@ version in that app's `sw.js` (`pool-v1` → `pool-v2`) if you change the icons 
 ## Local preview
 
     python3 -m http.server 8090   # then http://localhost:8090
+
+## License
+
+[MIT](LICENSE)
